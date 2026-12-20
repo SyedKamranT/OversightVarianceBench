@@ -99,8 +99,8 @@ def passages(data):
     tex = {
         "models": rf"We used {models} \citep{{subq2026docs}}. The first and last requests were on {dates} UTC.",
         "mismatch": (
-            f"Before gating, {overall['text_differs']}/{overall['total_cited_spans']} spans had a text mismatch "
-            f"({overall['rate']:.2%}; Wilson 95% interval {overall['ci'][0]:.2%} to {overall['ci'][1]:.2%}). "
+            f"Pre-gate text mismatches: {overall['text_differs']}/{overall['total_cited_spans']} spans "
+            f"({overall['rate']:.2%}; Wilson 95% CI {overall['ci'][0]:.2%} to {overall['ci'][1]:.2%}). "
             + mismatch
         ).replace("%", r"\%"),
         "scope": (
