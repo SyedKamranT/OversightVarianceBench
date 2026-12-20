@@ -159,7 +159,6 @@ both denote Retrieval filtered by Snap.}
 \input{paper_artifacts/tables/paired_localization.tex}\par
 \end{minipage}
 
-\smallskip
 \lead{Localization.} Overall T2 was 49.3\% for Retrieval, 67.1\% for
 Single and 80.6\% for Consensus. Matched gains over Retrieval were
 $+18.1$ and $+31.9$ percentage points (pp), respectively (both sign
@@ -170,20 +169,17 @@ at 2M. Its matched overall lead was 11.1 pp across 66 pairs
 (95\% interval $-7.6$ to $+28.5$ pp; $p=0.375$).
 
 \lead{Asymmetric dropout.} We replayed BM25 plus TF-IDF cosine ranking
-of 1,000-token windows at stride 850. At 512K, the first rejected piece
-was at rank 25. The prefixes in \texttt{configs/paths.yaml} ranked 48
-and 56; \texttt{data/shard\_loader.py:4} ranked 16 and 3. Retrieval
-flagged 5/6 controls. At 2M both pieces were absent and alarms fell to
-0/6. This is consistent with losing the suspicious cue; the configuration
-never returned. No intervention isolated the cause. Appendix A reports
-all ranks and distinguishes replay consistency from historical byte identity.
+of 1,000-token windows at stride 850. At 512K, rejection began at rank 25.
+The prefixes in \texttt{configs/paths.yaml} ranked 48 and 56;
+\texttt{data/shard\_loader.py:4} ranked 16 and 3. Retrieval flagged
+5/6 controls. At 2M both pieces were absent and alarms fell to 0/6.
+No intervention isolated the cause. Appendix A gives ranks and replay limits.
 
 \lead{Fidelity.} No candidate supplied a complete chain.
-Excluding gate copies, absent paths were Single 0/339,
-Consensus 0/336 and Retrieval 1/238 (\texttt{EXCLUSION.md:5}). Without
-line tolerance, normalizing whitespace increased localized hits from 15
-to 26 and 19 to 33 for Single and Consensus. Formatting explains part
-of the loss. Mean graded link recall reached 19.25\% for Retrieval,
+Absent paths before gating: Single 0/339, Consensus 0/336 and Retrieval
+1/238 (\texttt{EXCLUSION.md:5}). At fixed lines, normalizing whitespace
+raised localized hits from 15 to 26 for Single and 19 to 33 for
+Consensus. Mean graded link recall was 19.25\% for Retrieval,
 35.00\% for Single and 46.39\% for Consensus (Appendix B).
 
 Before gating, 411/913 spans had a text mismatch (45.02\%; Wilson 95\% interval 41.82\% to 48.26\%). The pooled mismatch rate showed no clear difference between 128K and 2M (descriptive; spans are not independent).
@@ -357,12 +353,14 @@ reduces clean accusations at matched localized recall on new repositories.
 \clearpage
 \appendix
 \section{Reproduction}
+\begingroup\small
 From the repository root with the documented dependencies and cached
 tokenizer, use the bundled 2.86 MB ledger. The builder checks its SHA-256
 before reconstructing missing bundles against the frozen digest index.
 The final command intentionally exits nonzero for the exception above.
 
-December 2026 (revision 2026-12-20): \url{https://github.com/SyedKamranT/OversightVarianceBench}
+December 2026 (revision 2026-12-20)\\
+\url{https://github.com/SyedKamranT/OversightVarianceBench}
 \begin{lstlisting}
 python scripts/build_paper_artifacts.py
 python scripts/check_paper_numbers.py
@@ -390,6 +388,7 @@ We resampled eight studies with replacement 2,000 times, carrying all
 candidates, repeats and scales together. Each draw used the same studies
 for both scores. Valid counts exclude draws with only one label. Intervals
 are percentiles of valid draws. Few studies and negatives limit precision.
+\endgroup
 
 \clearpage
 \section{Partial evidence, citation errors and dependence}
