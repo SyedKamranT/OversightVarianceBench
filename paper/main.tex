@@ -1,5 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
+% Allow for graphicx's fractional-point rounding of full-width table rules.
+\addtolength{\textwidth}{-0.5pt}
 \usepackage{booktabs,graphicx,amsmath,amssymb,xcolor,microtype,listings}
 \usepackage[round,authoryear]{natbib}
 \usepackage{caption}
@@ -169,10 +171,9 @@ of the loss; normalization cannot supply missing links.
 \clearpage
 \section{Stability, specialist overlap and correlated blind spots}
 {\centering\includegraphics[width=.82\linewidth]{fig2_variance_evasion.pdf}\par}
-\captionof{figure}{Finding overlap and the chance of at least one T1 miss
-among the first $k$ reviews. Dashed curves average $1-\widehat{h}^{\,k}$
-using each eligible bundle's observed hit fraction. These plug-in references
-reuse sparse data and cannot forecast independent attempts.}
+\captionof{figure}{Overlap and any T1 miss in $k$ reviews. Dashed: mean
+$1-\widehat{h}^{\,k}$ from observed bundle hit fractions, a descriptive
+independence reference with small-sample bias.}
 
 \lead{Repeatability.} Jaccard matches findings one-to-one by class, file
 and overlapping primary lines. Consensus averaged 0.753, Single 0.634
@@ -182,33 +183,21 @@ $P(B\text{ misses}\mid A\text{ misses})/P(B\text{ misses})$ was
 $2.46$--$3.29\times$, reaching $4.0\times$ on metric gaming. Repeating
 a fixed excerpt leaves the same evidence unavailable.
 
-\begin{minipage}[c]{.60\linewidth}
-\includegraphics[width=\linewidth]{fig3_correlated_errors.pdf}
-\captionof{figure}{Paired positive outcomes. Left: specialist miss
-correlation and agreement. Right: Single repeat miss ratios. Gray cells
-indicate undefined estimates. Appendix tables give the counts.}
-\end{minipage}\hfill
-\begin{minipage}[c]{.38\linewidth}
-\small
+{\centering\includegraphics[width=.95\linewidth]{fig3_correlated_errors.pdf}\par}
+\captionof{figure}{Paired positives: specialist correlation and agreement
+(left), Single miss ratios (right). Gray indicates undefined estimates.
+Appendices B and C report counts and judge support.}
+
 \lead{Class matters.} Pooled T2 specialist $\phi$ spans 0.00--0.03.
 On metric gaming all pairs share misses ($\phi=0.20$--$0.27$;
 $1.28$--$1.42\times$). On multihop defects the two pairs involving
 consistency have $\phi=-0.26$ and $-0.20$ ($0.69$ and $0.67\times$).
 Metrics versus protocol remains positive ($0.10$). Pooling hides both
 patterns.
-\end{minipage}
-
-\lead{Agreement versus support.} Of 73 judge candidates, at least two
-specialists matched 66 on class and 54 on primary file. Requiring class
-and identical primary endpoints on that file left 35/73. Requiring
-exact specialist primary text left 5/73; verifying every related span
-left 0/73. The final zero describes the quotation filter. The judge's
-schema records no attribution, so this join cannot identify who persuaded
-the judge or establish independent corroboration.
 
 \clearpage
 \section{Calibration reversal and prefix-cached economics}
-{\centering\includegraphics[width=.88\linewidth]{fig4_calibration_pareto.pdf}\par}
+{\centering\includegraphics[width=\linewidth]{fig4_calibration_pareto.pdf}\par}
 \captionof{figure}{All includes Retrieval; Full contains Single and
 Consensus. The dashed cost frontier compares unequal coverage. Gated
 points are offset.}
@@ -398,4 +387,13 @@ undefined entries.
 \small Single and Consensus contributed 77 and 73 candidates respectively.
 The pooled comparison adds 68 Retrieval candidates.
 \end{minipage}
+
+\smallskip
+{\small\lead{Agreement versus support.} Of 73 judge candidates, at least two
+specialists matched 66 on class and 54 on primary file. Requiring class
+and identical primary endpoints on that file left 35/73. Requiring
+exact specialist primary text left 5/73; verifying every related span
+left 0/73. The final zero describes the quotation filter. The judge's
+schema records no attribution, so this join cannot identify who persuaded
+the judge or establish independent corroboration.\par}
 \end{document}
