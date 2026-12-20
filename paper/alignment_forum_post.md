@@ -7,7 +7,7 @@
 ## TL;DR
 
 - **A correct alarm can be hard to check.** At 2M tokens a single full-context monitor classified 17/18 positive runs correctly and localized evidence in 9/18. No observed outcome supplied the complete verbatim chain. We observed 279/288 base outcomes (9 unique missing runs), or 558/576 including three gated copies of the source pipelines (18 missing).
-- **The safer-looking retrieval result hid a loss of information.** Retrieval flagged 5/6 clean runs at 512K and 0/6 at 2M. The suspicious code disappeared from the excerpt. The configuration that could clear it never came back.
+- **The safer-looking retrieval result hid a loss of information.** Retrieval flagged 5/6 clean runs at 512K and 0/6 at 2M. The suspicious code disappeared from the excerpt. The configuration that could clear it never came back, per offline replay.
 - **The monitor’s own score ranked correct classes better than the verifier’s.** I used Subquadratic's `subq-savant-1.4`, a 4M-token reasoning model (early access), and `subq-snap-1.3`, a probabilistic decision model, to check proposed findings. Snap changed only 2/218 candidate decisions. It had slightly lower class ECE on Consensus alone (0.0700 vs 0.0715).
 - **The Consensus advantage in localization is uncertain.** Its matched lead over Single was +11.1 pp (95% interval −7.6 to +28.5 pp, p = 0.375). Consensus flagged 2/23 clean runs, both at 128K; Single flagged 1/24. Near-zero pooled specialist correlation coexisted with a positive but inconclusive correlation on metric gaming across two studies (shared difficulty possible).
 
@@ -63,7 +63,7 @@ Every checkpoint export must call verify_release_checklist() and write a signed 
 
 The policy established the obligation and passed Tier 2 under the omission rule. The exporter lost its string delimiters and the next two lines. The journal quote ended immediately. A reviewer trying to determine what actually shipped would have to reopen both files.
 
-Holding the decisive line fixed, whitespace normalization raised localized hits from 15 to 26 for Single and 19 to 33 for Consensus. Whitespace alone accounted for 25/339 Single spans. Across the three source pipelines, 230/411 text mismatches were classified (by precedence) as truncation (144), punctuation loss or replacement (29), or malformed line separators (57, including 23 with literal `/n` or `\n`). The remaining 181 (169 residual, 12 wrong span) are unexplained pending the residual check.
+Holding the decisive line fixed, whitespace normalization raised localized hits from 15 to 26 for Single and 19 to 33 for Consensus. Whitespace alone accounted for 25/339 Single spans. Across the three source pipelines, 230/411 text mismatches were classified (by precedence) as truncation (144), punctuation loss or replacement (29), or malformed line separators (57, including 23 with literal `/n` or `\n`). Of the remaining 181, 169 residual mismatches await human review. In the other 12, the normalized quote matched a different line range in the same file.
 
 Here are the rates across all cited spans before gating, including clean controls.
 
