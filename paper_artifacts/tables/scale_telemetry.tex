@@ -1,0 +1,16 @@
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Tokens & Provider in & Provider out & Event TTFT s & P90 s & First visible s & Cache & Post-warm & USD \\
+\midrule
+128K & 16731525 & 925528 & 0.5000 & 0.6560 & 77.5235 & 0.9148 & 0.9775 & 0.7601 \\
+512K & 62517384 & 1280442 & 0.5940 & 1.2690 & 95.1710 & 0.9270 & 0.9949 & 1.8538 \\
+1M & 118298136 & 1110464 & 0.7810 & 2.0532 & 80.1400 & 0.9107 & 0.9810 & 2.6737 \\
+2M & 250449934 & 1156116 & 1.3595 & 1.7295 & 96.9765 & 0.9322 & 0.9986 & 4.6124 \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup

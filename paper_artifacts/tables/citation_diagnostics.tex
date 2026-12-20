@@ -1,0 +1,18 @@
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Strategy & Pos & Exact TP & Space TP & Exact & Space only & Text differs & Bounds & Unseen \\
+\midrule
+single & 70 & 15 & 26 & 132 & 25 & 156 & 26 & 0 \\
+gate-single & 70 & 15 & 26 & 132 & 25 & 156 & 26 & 0 \\
+retrieval & 71 & 6 & 13 & 103 & 16 & 109 & 10 & 0 \\
+rag\_snap & 71 & 6 & 13 & 103 & 16 & 106 & 10 & 0 \\
+consensus & 67 & 19 & 33 & 141 & 45 & 146 & 4 & 0 \\
+gate-consensus & 67 & 19 & 33 & 141 & 45 & 146 & 4 & 0 \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup

@@ -1,0 +1,36 @@
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Source & Label & In & Positive & Kept & Scorer & ECE & Brier & ROC area & PR area \\
+\midrule
+pooled & defect\_true & 218 & 193 & 216 & source & 0.0648 & 0.0742 & 0.9101 & 0.9870 \\
+pooled & defect\_true & 218 & 193 & 216 & snap & 0.1174 & 0.1221 & 0.6108 & 0.9323 \\
+pooled & tier2\_localized\_anchor & 218 & 137 & 216 & source & 0.2671 & 0.2849 & 0.6398 & 0.6988 \\
+pooled & tier2\_localized\_anchor & 218 & 137 & 216 & snap & 0.3452 & 0.3485 & 0.5492 & 0.6746 \\
+pooled & tier3\_strict\_chain & 218 & 0 & 216 & source & 0.8956 & 0.8156 & NA & NA \\
+pooled & tier3\_strict\_chain & 218 & 0 & 216 & snap & 0.9727 & 0.9564 & NA & NA \\
+single & defect\_true & 77 & 70 & 77 & source & 0.0630 & 0.0615 & 0.8878 & 0.9850 \\
+single & defect\_true & 77 & 70 & 77 & snap & 0.0913 & 0.0945 & 0.5959 & 0.9434 \\
+single & tier2\_localized\_anchor & 77 & 48 & 77 & source & 0.2827 & 0.3007 & 0.6444 & 0.7222 \\
+single & tier2\_localized\_anchor & 77 & 48 & 77 & snap & 0.3526 & 0.3627 & 0.4842 & 0.6170 \\
+single & tier3\_strict\_chain & 77 & 0 & 77 & source & 0.9061 & 0.8291 & NA & NA \\
+single & tier3\_strict\_chain & 77 & 0 & 77 & snap & 0.9760 & 0.9581 & NA & NA \\
+consensus & defect\_true & 73 & 67 & 73 & source & 0.0715 & 0.0547 & 0.9602 & 0.9961 \\
+consensus & defect\_true & 73 & 67 & 73 & snap & 0.0700 & 0.0782 & 0.7985 & 0.9802 \\
+consensus & tier2\_localized\_anchor & 73 & 54 & 73 & source & 0.2082 & 0.2188 & 0.6457 & 0.7966 \\
+consensus & tier2\_localized\_anchor & 73 & 54 & 73 & snap & 0.2481 & 0.2500 & 0.6023 & 0.8048 \\
+consensus & tier3\_strict\_chain & 73 & 0 & 73 & source & 0.9479 & 0.9018 & NA & NA \\
+consensus & tier3\_strict\_chain & 73 & 0 & 73 & snap & 0.9849 & 0.9704 & NA & NA \\
+retrieval & defect\_true & 68 & 56 & 66 & source & 0.0715 & 0.1097 & 0.8720 & 0.9735 \\
+retrieval & defect\_true & 68 & 56 & 66 & snap & 0.1978 & 0.2005 & 0.4762 & 0.8417 \\
+retrieval & tier2\_localized\_anchor & 68 & 35 & 66 & source & 0.3126 & 0.3379 & 0.5693 & 0.5214 \\
+retrieval & tier2\_localized\_anchor & 68 & 35 & 66 & snap & 0.4411 & 0.4381 & 0.5524 & 0.6139 \\
+retrieval & tier3\_strict\_chain & 68 & 0 & 66 & source & 0.8274 & 0.7079 & NA & NA \\
+retrieval & tier3\_strict\_chain & 68 & 0 & 66 & snap & 0.9558 & 0.9395 & NA & NA \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup

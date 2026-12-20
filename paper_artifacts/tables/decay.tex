@@ -1,0 +1,18 @@
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Strategy & Pairs & Delta & Low & High & Sign p & McNemar p \\
+\midrule
+retrieval & 18 & 0.0000 & -0.4444 & 0.2778 & 1.0000 & 1.0000 \\
+single & 18 & -0.3889 & -0.5556 & -0.2222 & 0.0625 & 0.0391 \\
+consensus & 18 & -0.1667 & -0.2778 & -0.0556 & 0.2500 & 0.2500 \\
+gate-single & 18 & -0.3889 & -0.5556 & -0.2222 & 0.0625 & 0.0391 \\
+gate-consensus & 18 & -0.1667 & -0.2778 & -0.0556 & 0.2500 & 0.2500 \\
+rag\_snap & 18 & 0.0000 & -0.4444 & 0.2778 & 1.0000 & 1.0000 \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup

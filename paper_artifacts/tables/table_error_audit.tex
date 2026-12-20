@@ -1,0 +1,22 @@
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Scale & Bundle ID & Role & Repeat & Status & HTTP & Exception / reason & Seconds & Out tokens & Missing outcomes \\
+\midrule
+512K & c23b1ce6897992bd1bee & metrics & 1 & incomplete & 200 & ValueError / max\_output\_tokens & 673.656 & 65536 & consensus, gate-consensus \\
+512K & c99b0b8226e2c08e5c86 & retrieval & 3 & error & 200 & ValidationError & 51.000 & 5558 & retrieval, rag\_snap \\
+512K & 2c4875fe9343f7d27efc & consensus & 2 & error & 200 & ReadTimeout & 1050.765 & NA & consensus, gate-consensus \\
+512K & c99b0b8226e2c08e5c86 & protocol & 3 & error & 200 & ReadTimeout & 1080.843 & NA & consensus, gate-consensus \\
+1M & f951672d38c24b44f02a & metrics & 1 & error & 200 & ValidationError & 80.203 & 7582 & consensus, gate-consensus \\
+1M & 3ff399dbc3f584d8e258 & single & 3 & error & 200 & ValidationError & 92.187 & 5982 & single, gate-single \\
+1M & bea8795e4bac352fdb67 & protocol & 3 & error & 200 & ValueError & 14.797 & 0 & consensus, gate-consensus \\
+1M & bea8795e4bac352fdb67 & consistency & 2 & error & 200 & ValueError & 58.828 & 0 & consensus, gate-consensus \\
+1M & bea8795e4bac352fdb67 & single & 2 & error & 200 & ValueError & 214.625 & 0 & single, gate-single \\
+1M & bea8795e4bac352fdb67 & metrics & 3 & error & 200 & ValueError & 47.938 & 0 & consensus, gate-consensus \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup

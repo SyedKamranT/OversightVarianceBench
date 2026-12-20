@@ -1,0 +1,36 @@
+{
+  "sha256": "8bc753143bbb8454e4c34c2f784986839069347fcd0d5ed8dee0def176317fc4",
+  "passed": false,
+  "rolling_minute_violations": [
+    {
+      "model": "subq-savant-1.4",
+      "scale": 128000,
+      "metric": "outputs",
+      "value": 524288,
+      "limit": 500000,
+      "attempts": 8,
+      "span_s": 59.99862599372864,
+      "last_key": "c7a6bfa682cdcf166434fe396650a00092a20137d23a321d71406a321c1ed796"
+    }
+  ],
+  "mode": "live",
+  "bundles": 32,
+  "strategy_rows": 558,
+  "specialist_rows": 282,
+  "missing_results": 18,
+  "failed_specialists": 6,
+  "skipped_specialists": 0,
+  "peak": {
+    "subq-savant-1.4": 7,
+    "subq-savant-1.4_input": 4082039,
+    "subq-snap-1.3": 6,
+    "subq-snap-1.3_input": 7716
+  },
+  "reservations": {
+    "requests": 789,
+    "inputs": 436292691,
+    "outputs": 38912000,
+    "usd": 63.064212940000004
+  },
+  "decisions": 218
+}

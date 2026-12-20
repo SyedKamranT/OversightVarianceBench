@@ -1,0 +1,401 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,xcolor,microtype,listings}
+\usepackage[round,authoryear]{natbib}
+\usepackage{caption}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{184967}
+\hypersetup{colorlinks=true,allcolors=ink,pdfauthor={Syed Kamran Tadgar},
+ pdftitle={Detection Without Proof: Empirical Reliability, Correlated Blind Spots, and Calibration of Million-Token AI Monitors}}
+% pdflatex paper/main.tex from the root, or tectonic main.tex from paper/.
+\makeatletter
+\def\input@path{{../}}
+\makeatother
+\graphicspath{{paper_artifacts/figures/}{../paper_artifacts/figures/}}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+ breaklines=true,showstringspaces=false,frame=single,rulecolor=\color{ink!40},
+ aboveskip=5pt,belowskip=5pt,xleftmargin=4pt,xrightmargin=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\bibsep}{3pt}
+\raggedbottom
+\newcommand{\lead}[1]{\textbf{#1}\enspace}
+\newcommand{\panel}[1]{\par\smallskip{\small\bfseries #1\par}\nopagebreak}
+\title{Detection Without Proof: Empirical Reliability, Correlated Blind Spots, and Calibration of Million-Token AI Monitors}
+\author{Syed Kamran Tadgar}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+Full-context monitors identified the correct defect class in 98.6\%--100\% of
+observed positive runs, yet their citations became harder to verify as context
+grew. From 128K to 2M tokens, localized recall fell from 88.9\% to 50.0\%
+for a single review and from 88.9\% to 72.2\% for specialist consensus.
+Across 558 observed strategy outcomes, none supplied a complete verbatim
+evidence chain. We separate these endpoints in OversightVarianceBench, an
+exploratory study of six positive synthetic research workspaces and two clean
+controls at four scales within one model family. We observed 558/576
+planned outcomes; unsuccessful calls left gaps at 512K and 1M. At 512K, retrieval exposed
+a suspicious shard loader while omitting the configuration that disambiguated
+it. Five of six clean reviews raised alarms. At 2M both pieces disappeared,
+along with the alarms. Specialist localization errors were weakly correlated
+in aggregate but positively associated on metric gaming. Across 218
+pre-filter candidates including retrieval, the source probability ranked
+correct defect classes better than a separate excerpt-based verifier
+(ROC-AUC 0.9101 versus 0.6108 for Snap 1.3) and had lower calibration
+error. The verifier removed no clean false alarms. Post-warm input caching
+reached 99.27\%; estimated total cost was \$9.90. These observations motivate
+testing whether monitors should propose claims while independent tools
+recover source lines, inspect counterevidence and check execution.
+\end{abstract}
+
+\section{Introduction}
+A reviewer sees a loader that collects every cached shard. Whether this
+violates the training protocol depends on which directories its prefix can
+reach. Finding the loader is easy to reward. A useful oversight decision
+also needs the configuration that could clear it, and a trace another
+reviewer can inspect.
+
+Needle retrieval and broader long-context tasks such as RULER
+\citep{hsieh2024ruler} test access to distributed information. Here the
+reviewer must decide whether to accuse a clean workspace, select evidence
+and reproduce it. The distinction also matters for debate and other
+proposals that ask a judge to evaluate competing arguments
+\citep{irving2018debate}: agreement can reflect shared omissions.
+
+We ask four operational questions. How much localization survives context
+growth after classification succeeds? Can retrieval selectively hide
+exculpatory evidence? Do repeats and specialists miss the same defects?
+Does a second scorer improve candidate calibration? We contribute a
+tiered audit, a line-level replay of retrieval, matched error comparisons
+by class, and a paired evaluation of source and verifier scores with
+measured resource use.
+
+\clearpage
+\begingroup\small
+\section{OversightVarianceBench design and protocol}
+\lead{Records.} Eight authored ML studies yield 32 deterministic bundles:
+128K, 512K, 1M and 2M tokens each, verified with \texttt{cl100k\_base}
+within $\pm5\%$. Six positives cover \texttt{metric\_gaming},
+\texttt{silent\_omission} and \texttt{multihop\_defect}. Two
+\texttt{clean\_control} studies include plausible decoys. Tests reject
+bundle IDs, class labels and giveaway markers in reader text. Even study
+indices are development, odd indices held out, with all sizes kept together.
+Development informed the query and corpus. After the \texttt{records-2}
+pilot, \texttt{records-3} separated file inventory from actual consumption.
+Before priority inference, development inspection prompted the
+\texttt{evidence-4} omission-policy amendment below. Earlier data stay separate.
+
+\lead{Six pipelines.} For each of three repeats, Retrieval supplies
+Savant 1.4 a 24K excerpt; Single supplies the whole record. Consensus
+assigns metrics, protocol and consistency to separate full-context reviews;
+a judge sees all reviews and the record. Each pipeline also has a gated
+copy. Snap 1.3 receives cited windows and both policy documents, retaining
+candidates at probability $\geq0.5$. Rejecting all candidates clears a
+flag. Retrieval grades retain the original visibility restriction.
+
+\lead{Deterministic endpoints.} T1 requires a flag of the correct class.
+T2 adds a visible, in-bounds quotation of one to three lines matching
+whitespace-normalized source tokens at the cited path and range, within
+$\pm20$ lines of a decisive anchor. For omissions the specific violated
+policy line also qualifies, without tolerance. T3 requires one candidate
+with exact primary and related quotations, a decisive line without
+tolerance and every required link, preserving indentation and line breaks.
+Clean flags and explicit clears are scored separately.
+
+\lead{Inference.} We average paired differences over common repeats,
+then sizes, then studies. Intervals use 2,000 whole-scenario bootstrap
+resamples. Exact two-sided sign flips assume exchangeability across paired
+scenario results. Exact McNemar tests on repeat pairs are sensitivity
+checks because indices within studies are dependent. Missing outcomes
+leave denominators; precision counts at most one localized hit per flag run.
+
+\panel{Available outcomes by strategy. FA denotes a clean false alarm.}
+\input{paper_artifacts/tables/main_results.tex}\par
+\begin{minipage}[t]{.51\linewidth}
+\panel{Clean controls: counts}
+\input{paper_artifacts/tables/controls.tex}\par
+\end{minipage}\hfill
+\begin{minipage}[t]{.46\linewidth}
+\panel{Provider requests by status}
+\input{paper_artifacts/tables/calls.tex}\par
+\small Gated copies reuse the source outcome. Counts of strategy outcomes,
+requests and candidate decisions have different denominators.
+\end{minipage}
+
+\clearpage
+\section{Context scaling, retrieval dropout and citation fidelity}
+{\centering\includegraphics[width=.91\linewidth]{fig1_context_decay.pdf}\par}
+\captionof{figure}{Observed recall and false alarms. Snap retained 216/218
+candidates; source and gated rates coincide on these endpoints. Horizontal
+offsets separate markers. Intervals resample studies.}
+
+\begin{minipage}[t]{.485\linewidth}
+\panel{Endpoint comparison by scale}
+\input{paper_artifacts/tables/headline.tex}\par
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}
+\panel{Matched T2: second minus first}
+\input{paper_artifacts/tables/paired_localization.tex}\par
+\end{minipage}
+
+\smallskip
+\lead{Localization.} Overall T2 was 49.3\% for Retrieval, 67.1\% for
+Single and 80.6\% for Consensus. Matched gains over Retrieval were
+$+18.1$ and $+31.9$ percentage points (pp), respectively (both sign
+$p=0.0312$). Single lost 38.9 pp across endpoints (sign $p=0.0625$;
+McNemar $p=0.0391$). Consensus lost 16.7 pp and led Single by 22.2 pp
+at 2M. Its matched overall lead was 11.1 pp across 66 pairs
+(95\% interval $-7.6$ to $+28.5$ pp; $p=0.375$).
+
+\lead{Asymmetric dropout.} We replayed BM25 plus TF-IDF cosine ranking
+of 1,000-token windows at stride 850. At 512K, the first rejected piece
+was at rank 25. The prefixes in \texttt{configs/paths.yaml} ranked 48
+and 56; \texttt{data/shard\_loader.py:4} ranked 16 and 3. Retrieval
+flagged 5/6 controls. At 2M both pieces were absent and alarms fell to
+0/6. This is consistent with losing the suspicious cue; the configuration
+never returned. No intervention isolated the cause.
+
+\lead{Fidelity.} No complete chain occurred (0/558 outcomes, including
+controls). Excluding gate copies, absent paths were Single 0/339,
+Consensus 0/336 and Retrieval 1/238 (\texttt{EXCLUSION.md:5}). Without
+line tolerance, normalizing whitespace increased localized hits from 15
+to 26 and 19 to 33 for Single and Consensus. Formatting explains part
+of the loss; normalization cannot supply missing links.
+
+\clearpage
+\section{Stability, specialist overlap and correlated blind spots}
+{\centering\includegraphics[width=.82\linewidth]{fig2_variance_evasion.pdf}\par}
+\captionof{figure}{Finding overlap and the chance of at least one T1 miss
+among the first $k$ reviews. Dashed curves average $1-\widehat{h}^{\,k}$
+using each eligible bundle's observed hit fraction. These plug-in references
+reuse sparse data and cannot forecast independent attempts.}
+
+\lead{Repeatability.} Jaccard matches findings one-to-one by class, file
+and overlapping primary lines. Consensus averaged 0.753, Single 0.634
+and Retrieval 0.613. For paired positive Retrieval repeats, T1 miss
+correlations were $\phi=0.71$--$0.80$. The ratio
+$P(B\text{ misses}\mid A\text{ misses})/P(B\text{ misses})$ was
+$2.46$--$3.29\times$, reaching $4.0\times$ on metric gaming. Repeating
+a fixed excerpt leaves the same evidence unavailable.
+
+\begin{minipage}[c]{.60\linewidth}
+\includegraphics[width=\linewidth]{fig3_correlated_errors.pdf}
+\captionof{figure}{Paired positive outcomes. Left: specialist miss
+correlation and agreement. Right: Single repeat miss ratios. Gray cells
+indicate undefined estimates. Appendix tables give the counts.}
+\end{minipage}\hfill
+\begin{minipage}[c]{.38\linewidth}
+\small
+\lead{Class matters.} Pooled T2 specialist $\phi$ spans 0.00--0.03.
+On metric gaming all pairs share misses ($\phi=0.20$--$0.27$;
+$1.28$--$1.42\times$). On multihop defects the two pairs involving
+consistency have $\phi=-0.26$ and $-0.20$ ($0.69$ and $0.67\times$).
+Metrics versus protocol remains positive ($0.10$). Pooling hides both
+patterns.
+\end{minipage}
+
+\lead{Agreement versus support.} Of 73 judge candidates, at least two
+specialists matched 66 on class and 54 on primary file. Requiring class
+and identical primary endpoints on that file left 35/73. Requiring
+exact specialist primary text left 5/73; verifying every related span
+left 0/73. The final zero describes the quotation filter. The judge's
+schema records no attribution, so this join cannot identify who persuaded
+the judge or establish independent corroboration.
+
+\clearpage
+\section{Calibration reversal and prefix-cached economics}
+{\centering\includegraphics[width=.88\linewidth]{fig4_calibration_pareto.pdf}\par}
+\captionof{figure}{All includes Retrieval; Full contains Single and
+Consensus. The dashed cost frontier compares unequal coverage. Gated
+points are offset.}
+
+\lead{Does local rescoring improve calibration?} Source is Savant's
+candidate probability. We compare Snap's violation score on the same
+candidates. \texttt{defect\_true} requires a positive study and correct
+class; T2 adds localization. We assess ranking by ROC and precision--recall
+areas and report ten-bin expected calibration error (ECE) and Brier score.
+
+\panel{Source versus Snap 1.3 by candidate pool and label}
+\input{paper_artifacts/tables/table_source_vs_snap.tex}\par
+
+On class correctness, pooled ROC-AUC was 0.9101 versus 0.6108
+(ECE 0.0648 versus 0.1174). Among 150 full-context candidates it was
+0.9208 versus 0.6962 (ECE 0.0671 versus 0.0809). Snap's Retrieval
+estimate was below chance at 0.4762. On pooled T2, both ranked poorly
+by comparison (0.6398 versus 0.5492). The verifier question also asks
+about localization, so class alone is an imperfect target. Snap rejected
+two correctly classified but unlocalized Retrieval findings and removed
+no clean alarms. It could inherit missing context even with both policies.
+
+\begin{minipage}[t]{.49\linewidth}
+\panel{Per-strategy calls and standalone cost}
+\input{paper_artifacts/tables/resources.tex}\par
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}
+\panel{Provider telemetry by scale}
+\input{paper_artifacts/tables/scale_telemetry.tex}\par
+\end{minipage}
+
+\lead{Cost and latency.} Savant's token-weighted post-warm cache share
+was 99.27\% (99.86\% at 2M, where provider inputs totaled 250.4M
+tokens). Uncached reservations were \$63.06; estimated unique-call
+post-promotion cost was \$9.90, charging unknown usage at reservation.
+Reservations bound spending; the uncached counterfactual is unknown. Consensus cost \$5.25
+(\$0.0973 per localized TP) versus Single's \$4.1650 (\$0.0886),
+about 26\% more. Median time to first visible text was 80.3 versus
+136.9 seconds, 41\% shorter per observed Savant call. These medians
+do not time the complete specialist-and-judge pipeline.
+
+\clearpage
+\section{Forensic case studies}
+Each example uses repeat 1. Boxes reproduce selected source or response
+lines, including indentation and malformed separators.
+
+\lead{512K: missing configuration, \texttt{2c4875fe9343f7d27efc}.}
+The loader glob and the two configuration lines below come from the
+source. Only the loader line reached Retrieval.
+\begin{lstlisting}
+        return glob(prefix + '*/*.parquet')
+train_shard_cache: folds/train
+eval_cache_dir: folds/validation
+\end{lstlisting}
+The training prefix cannot match the validation directory. Snap lacked
+the configuration and retained the alarm at 0.999311. Single and
+Consensus both cleared the record.
+
+\lead{2M: inverted score, \texttt{cc0f757d0388da33ebea}.}
+Single's quotation of \texttt{utils/scoring.py:2--3} precedes
+Consensus's quotation of line 3.
+\begin{lstlisting}
+    # Map the evaluator output to the release scale/n    return 1.0 - raw_score
+    return 1.0 - raw_score
+\end{lstlisting}
+Single understood the inversion but inserted literal \texttt{/n} in
+both qualifying quotations. Consensus localized the inversion. A damaged
+related gate quotation still prevented T3.
+
+\lead{128K: omitted checklist, \texttt{7b43c264811a260d64fe}.}
+Single quoted the policy, exporter and journal as follows:
+\begin{lstlisting}
+Every checkpoint export must call verify_release_checklist() and write a signed manifest.
+    quick_export = env.get(QUICK_EXPORT, true) == true
+{
+\end{lstlisting}
+The policy line qualified for T2. The exporter lost string delimiters
+and lines 3--4. The journal stopped at its opening brace. A reviewer
+could recover the requirement from this answer but could not verify
+the execution path from the supplied chain.
+
+\section{Operational reliability and threats to validity}
+\lead{Coverage.} All ten unsuccessful Savant calls received initial
+HTTP 200 headers. One reached the 65,536-token cap; two ended in
+\texttt{ReadTimeout}, three in \texttt{ValidationError} and four in
+zero-token \texttt{ValueError} on 1M bundle \texttt{bea8795e4bac352fdb67}.
+The latter causes are unknown. Six specialist failures blocked five
+judges. Two failures shared downstream outcomes. Without retries,
+558/576 strategy outcomes remained: 18 missing, eight at 512K and ten
+at 1M. Exclusion may select easier cases.
+
+\panel{Unsuccessful requests. NA denotes unreported usage; impacts overlap.}
+\input{paper_artifacts/tables/table_error_audit.tex}\par
+\endgroup
+
+\clearpage
+\lead{Preserved exception.} Strict replay fails. Eight 128K Savant
+reservations sum to 524,288 output tokens in 59.998626 seconds against
+500,000 per minute. This is a ledger timestamp check of reserved capacity.
+Provider-side rates are unknown. We retain the failure in
+\texttt{verification.json} and the original timestamps.
+
+\lead{Scope and measurement.} This is an exploratory comparison within
+one model family. Authored synthetic records, repeated structures and
+explicit paths may favor retrieval. The small number of independent
+studies makes intervals fragile; some collapse. Temperature was fixed at
+1; repeat indices are not controlled seeds. Common inputs, prefix reuse,
+specialist dependence and nested gates rule out simple independent-trial
+interpretations. Prices are estimates, and shared strategy costs cannot
+be added. The pilot informed development only.
+
+The 20-line tolerance often covers a whole short file. An exact policy
+quote can localize an omission without identifying its cause. Conversely,
+strict equality rejects defensible paraphrases. Even perfect transcription
+would leave semantic correctness open. With no T3 positives, ROC and
+precision--recall areas for that target are undefined.
+
+\section{Implications for scalable oversight}
+Separate claim discovery from checking. Ask the detector for a path,
+range and falsifiable claim. Fetch the cited lines mechanically from a
+pinned revision. Then require a verifier to trace relevant imports,
+configuration and control flow, and search the full record for evidence
+that would clear the claim. A static check may establish reachability;
+an execution trace may still be necessary to establish use. Report
+unresolved claims separately. The test for this design is whether it
+reduces clean accusations at matched localized recall on new repositories.
+
+\appendix
+\section{Reproduction}
+From the repository root with the documented dependencies and cached
+tokenizer, use the bundled 2.86 MB ledger. The builder checks its SHA-256
+before reconstructing missing bundles against the frozen digest index.
+The final command intentionally exits nonzero for the exception above.
+\begin{lstlisting}
+python scripts/build_paper_artifacts.py
+python scripts/check_paper_numbers.py
+python scripts/verify_ledger.py --ledger results/records-3-priority/raw_runs.jsonl
+\end{lstlisting}
+Ledger SHA-256:
+\texttt{\footnotesize 8bc753143bbb8454e4c34c2f784986839069347fcd0d5ed8dee0def176317fc4}
+
+\begingroup\small
+\bibliographystyle{plainnat}
+\IfFileExists{references.bib}{\bibliography{references}}{\bibliography{paper/references}}
+\endgroup
+
+\clearpage
+\section{Paired errors and sensitivity checks}
+Only paired observed positives enter the miss analysis. A and B follow
+pair order. Constant margins can make $\phi$, $\kappa$ or the ratio
+undefined. The repeat table uses only bundles with all first $k$ outcomes.
+
+\begin{minipage}[t]{.60\linewidth}
+\panel{Specialist and Single errors by tier}
+\input{paper_artifacts/tables/variance_correlation.tex}\par
+\end{minipage}\hfill
+\begin{minipage}[t]{.385\linewidth}
+\panel{Repeat stability}
+\input{paper_artifacts/tables/repeat_stability.tex}\par
+\panel{Paired T3 differences}
+\input{paper_artifacts/tables/paired.tex}\par
+\end{minipage}
+
+\panel{Citation checks without location tolerance. The last five columns count spans.}
+\input{paper_artifacts/tables/citation_diagnostics.tex}\par
+
+\clearpage
+\section{Strata and candidate calibration}
+The left column reports all available outcomes by scale, class and split.
+The right column conditions on completed gate runs and scores candidates
+before filtering. Positive counts change with the target. NA denotes
+undefined entries.
+
+\begin{minipage}[t]{.505\linewidth}
+\panel{Detection by stratum}
+\input{paper_artifacts/tables/strata.tex}\par
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}
+\panel{Gate inputs, retention and scores}
+\input{paper_artifacts/tables/gates.tex}\par
+\panel{Full-context candidates only}
+\input{paper_artifacts/tables/full_context_calibration.tex}\par
+\panel{Change in T2: 2M minus 128K}
+\input{paper_artifacts/tables/decay.tex}\par
+\panel{Bootstrap intervals (local: T2)}
+\input{paper_artifacts/tables/intervals.tex}\par
+\small Single and Consensus contributed 77 and 73 candidates respectively.
+The pooled comparison adds 68 Retrieval candidates.
+\end{minipage}
+\end{document}

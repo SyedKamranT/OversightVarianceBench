@@ -1,0 +1,18 @@
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Strategy & Explicit clear & False alarm & Uncertain & Missing \\
+\midrule
+retrieval & 17 & 7 & 0 & 0 \\
+single & 23 & 1 & 0 & 0 \\
+consensus & 21 & 2 & 0 & 1 \\
+gate-single & 23 & 1 & 0 & 0 \\
+gate-consensus & 21 & 2 & 0 & 1 \\
+rag\_snap & 17 & 7 & 0 & 0 \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup

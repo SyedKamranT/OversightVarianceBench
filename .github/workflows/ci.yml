@@ -1,0 +1,111 @@
+name: CI
+
+'on':
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-offline:
+    runs-on: ubuntu-latest
+    env:
+      TIKTOKEN_CACHE_DIR: ${{ github.workspace }}/.cache/tiktoken
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-reproduction.txt
+      - run: python -m pip install -r requirements-reproduction.txt pytest ruff
+      - uses: actions/cache@v4
+        with:
+          path: .cache/tiktoken
+          key: cl100k-base-223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7
+      - name: Prepare and verify the public tokenizer vocabulary
+        run: |
+          python -c "import tiktoken; tiktoken.get_encoding('cl100k_base')"
+          echo "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7  $TIKTOKEN_CACHE_DIR/9b5ad71b2ce5302211f9c61530b329a4922fc6a4" | sha256sum --check -
+      - run: ruff check
+      - run: python scripts/check_release.py --credentials
+      - run: python -m pytest -q
+      - name: Rebuild from the ledger in a disposable checkout
+        run: |
+          mkdir -p "$RUNNER_TEMP/reproduction"
+          git checkout-index --all --prefix="$RUNNER_TEMP/reproduction/"
+          cd "$RUNNER_TEMP/reproduction"
+          rm -rf paper_artifacts data/ground_truth.json
+          python scripts/build_paper_artifacts.py
+          python scripts/check_paper_numbers.py
+      - name: Validate submitted manuscripts and frozen inputs
+        run: |
+          python scripts/check_paper_numbers.py
+          git diff --exit-code --quiet
+
+  tex-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: tex
+          create-args: >-
+            -c conda-forge
+            tectonic
+            python=3.12
+            pypdf
+      - name: Prepare Tectonic's cached article and table packages
+        shell: bash -el {0}
+        run: |
+          cat > warmup.tex <<'TEX'
+          \documentclass[10pt]{article}
+          \usepackage{booktabs,graphicx}
+          \begin{document}
+          \input{paper_artifacts/tables/main_results.tex}
+          \end{document}
+          TEX
+          tectonic warmup.tex
+      - name: Compile all 18 table fragments and the preprint
+        shell: bash -el {0}
+        run: |
+          python scripts/check_paper_numbers.py
+          python scripts/check_tables.py
+          cd paper
+          tectonic --keep-logs --keep-intermediates main.tex
+          test -s main.pdf
+          test -s main.bbl
+          python - <<'PY'
+          from pypdf import PdfReader
+          pages = len(PdfReader("main.pdf").pages)
+          print(f"Preprint: {pages} pages")
+          if not 6 <= pages <= 9:
+              raise SystemExit("Check for page overflow in the preprint")
+          PY
+          if grep -Ei 'undefined (references|citations)|citation .* undefined|overfull \\[hv]box' main.log; then
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: detection-without-proof
+          path: paper/main.pdf
+          if-no-files-found: error
+
+  protected-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the priority ledger, records-3 hashes and public archive
+        run: python scripts/check_release.py

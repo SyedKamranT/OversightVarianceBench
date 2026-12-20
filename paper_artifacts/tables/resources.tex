@@ -1,0 +1,18 @@
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Strategy & Event TTFT s & P90 s & First visible s & Cache & Post-warm & USD & USD/local TP \\
+\midrule
+retrieval & 0.5930 & 1.5466 & 76.3750 & 0.5745 & 0.5745 & 0.4732 & 0.0135 \\
+single & 0.8280 & 2.1186 & 136.9380 & 0.6588 & 0.9999 & 4.1650 & 0.0886 \\
+consensus & 0.7190 & 1.5128 & 80.2650 & 0.9944 & 0.9944 & 5.2521 & 0.0973 \\
+gate-single & 0.8280 & 2.1186 & 136.9380 & 0.6588 & 0.9999 & 4.1685 & 0.0887 \\
+gate-consensus & 0.7190 & 1.5128 & 80.2650 & 0.9944 & 0.9944 & 5.2555 & 0.0973 \\
+rag\_snap & 0.5930 & 1.5466 & 76.3750 & 0.5745 & 0.5745 & 0.4760 & 0.0136 \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup

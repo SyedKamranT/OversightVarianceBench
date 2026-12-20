@@ -1,0 +1,27 @@
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Strategies & Pairs & Clusters & Delta & Low & High & Sign p \\
+\midrule
+retrieval/single & 69 & 6 & 0.1806 & 0.0972 & 0.2917 & 0.0312 \\
+retrieval/consensus & 67 & 6 & 0.3194 & 0.2153 & 0.4167 & 0.0312 \\
+retrieval/gate-single & 69 & 6 & 0.1806 & 0.0972 & 0.2917 & NA \\
+retrieval/gate-consensus & 67 & 6 & 0.3194 & 0.2153 & 0.4167 & NA \\
+retrieval/rag\_snap & 71 & 6 & 0.0000 & 0.0000 & 0.0000 & NA \\
+single/consensus & 66 & 6 & 0.1111 & -0.0764 & 0.2847 & 0.3750 \\
+single/gate-single & 70 & 6 & 0.0000 & 0.0000 & 0.0000 & NA \\
+single/gate-consensus & 66 & 6 & 0.1111 & -0.0764 & 0.2847 & NA \\
+single/rag\_snap & 69 & 6 & -0.1806 & -0.2917 & -0.0972 & NA \\
+consensus/gate-single & 66 & 6 & -0.1111 & -0.2847 & 0.0764 & NA \\
+consensus/gate-consensus & 67 & 6 & 0.0000 & 0.0000 & 0.0000 & NA \\
+consensus/rag\_snap & 67 & 6 & -0.3194 & -0.4167 & -0.2153 & NA \\
+gate-single/gate-consensus & 66 & 6 & 0.1111 & -0.0764 & 0.2847 & NA \\
+gate-single/rag\_snap & 69 & 6 & -0.1806 & -0.2917 & -0.0972 & NA \\
+gate-consensus/rag\_snap & 67 & 6 & -0.3194 & -0.4167 & -0.2153 & NA \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+results/records-3-priority/* -text whitespace=cr-at-eol
+src/ovb/records-3.sha256.json -text whitespace=cr-at-eol

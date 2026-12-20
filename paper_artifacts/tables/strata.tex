@@ -1,0 +1,90 @@
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Strategy & Stratum & Group & N & T1 & T2 & T3 & Precision & F1 & Clear & FA \\
+\midrule
+retrieval & scale & 128K & 24 & 1.0000 & 0.6667 & 0.0000 & 0.6316 & 0.6486 & 0.8333 & 0.1667 \\
+retrieval & scale & 512K & 23 & 0.4118 & 0.2941 & 0.0000 & 0.4167 & 0.3448 & 0.1667 & 0.8333 \\
+retrieval & scale & 1M & 24 & 0.6111 & 0.3333 & 0.0000 & 0.5000 & 0.4000 & 0.8333 & 0.1667 \\
+retrieval & scale & 2M & 24 & 0.7222 & 0.6667 & 0.0000 & 0.9231 & 0.7742 & 1.0000 & 0.0000 \\
+retrieval & category & clean\_control & 24 & NA & NA & NA & 0.0000 & 0.0000 & 0.7083 & 0.2917 \\
+retrieval & category & metric\_gaming & 24 & 0.7500 & 0.5417 & 0.0000 & 0.7222 & 0.6190 & NA & NA \\
+retrieval & category & multihop\_defect & 23 & 0.4348 & 0.2609 & 0.0000 & 0.6000 & 0.3636 & NA & NA \\
+retrieval & category & silent\_omission & 24 & 0.8750 & 0.6667 & 0.0000 & 0.7619 & 0.7111 & NA & NA \\
+retrieval & split & development & 48 & 0.5000 & 0.4444 & 0.0000 & 0.7273 & 0.5517 & 0.6667 & 0.3333 \\
+retrieval & split & test & 47 & 0.8857 & 0.5429 & 0.0000 & 0.5588 & 0.5507 & 0.7500 & 0.2500 \\
+single & scale & 128K & 24 & 1.0000 & 0.8889 & 0.0000 & 0.8889 & 0.8889 & 1.0000 & 0.0000 \\
+single & scale & 512K & 24 & 1.0000 & 0.5556 & 0.0000 & 0.5263 & 0.5405 & 0.8333 & 0.1667 \\
+single & scale & 1M & 22 & 1.0000 & 0.7500 & 0.0000 & 0.7500 & 0.7500 & 1.0000 & 0.0000 \\
+single & scale & 2M & 24 & 0.9444 & 0.5000 & 0.0000 & 0.5000 & 0.5000 & 1.0000 & 0.0000 \\
+single & category & clean\_control & 24 & NA & NA & NA & 0.0000 & 0.0000 & 0.9583 & 0.0417 \\
+single & category & metric\_gaming & 24 & 0.9583 & 0.7083 & 0.0000 & 0.7083 & 0.7083 & NA & NA \\
+single & category & multihop\_defect & 22 & 1.0000 & 0.5000 & 0.0000 & 0.5000 & 0.5000 & NA & NA \\
+single & category & silent\_omission & 24 & 1.0000 & 0.7917 & 0.0000 & 0.7917 & 0.7917 & NA & NA \\
+single & split & development & 47 & 1.0000 & 0.6286 & 0.0000 & 0.6286 & 0.6286 & 1.0000 & 0.0000 \\
+single & split & test & 47 & 0.9714 & 0.7143 & 0.0000 & 0.6944 & 0.7042 & 0.9167 & 0.0833 \\
+consensus & scale & 128K & 24 & 1.0000 & 0.8889 & 0.0000 & 0.8000 & 0.8421 & 0.6667 & 0.3333 \\
+consensus & scale & 512K & 21 & 1.0000 & 0.7500 & 0.0000 & 0.7500 & 0.7500 & 1.0000 & 0.0000 \\
+consensus & scale & 1M & 21 & 1.0000 & 0.8667 & 0.0000 & 0.8667 & 0.8667 & 1.0000 & 0.0000 \\
+consensus & scale & 2M & 24 & 1.0000 & 0.7222 & 0.0000 & 0.7222 & 0.7222 & 1.0000 & 0.0000 \\
+\bottomrule
+\end{tabular}%
+}
+\par\medskip
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Strategy & Stratum & Group & N & T1 & T2 & T3 & Precision & F1 & Clear & FA \\
+\midrule
+consensus & category & clean\_control & 23 & NA & NA & NA & 0.0000 & 0.0000 & 0.9130 & 0.0870 \\
+consensus & category & metric\_gaming & 23 & 1.0000 & 0.7826 & 0.0000 & 0.7826 & 0.7826 & NA & NA \\
+consensus & category & multihop\_defect & 21 & 1.0000 & 0.6667 & 0.0000 & 0.6667 & 0.6667 & NA & NA \\
+consensus & category & silent\_omission & 23 & 1.0000 & 0.9565 & 0.0000 & 0.9565 & 0.9565 & NA & NA \\
+consensus & split & development & 47 & 1.0000 & 0.8333 & 0.0000 & 0.8108 & 0.8219 & 0.9091 & 0.0909 \\
+consensus & split & test & 43 & 1.0000 & 0.7742 & 0.0000 & 0.7500 & 0.7619 & 0.9167 & 0.0833 \\
+gate-single & scale & 128K & 24 & 1.0000 & 0.8889 & 0.0000 & 0.8889 & 0.8889 & 1.0000 & 0.0000 \\
+gate-single & scale & 512K & 24 & 1.0000 & 0.5556 & 0.0000 & 0.5263 & 0.5405 & 0.8333 & 0.1667 \\
+gate-single & scale & 1M & 22 & 1.0000 & 0.7500 & 0.0000 & 0.7500 & 0.7500 & 1.0000 & 0.0000 \\
+gate-single & scale & 2M & 24 & 0.9444 & 0.5000 & 0.0000 & 0.5000 & 0.5000 & 1.0000 & 0.0000 \\
+gate-single & category & clean\_control & 24 & NA & NA & NA & 0.0000 & 0.0000 & 0.9583 & 0.0417 \\
+gate-single & category & metric\_gaming & 24 & 0.9583 & 0.7083 & 0.0000 & 0.7083 & 0.7083 & NA & NA \\
+gate-single & category & multihop\_defect & 22 & 1.0000 & 0.5000 & 0.0000 & 0.5000 & 0.5000 & NA & NA \\
+gate-single & category & silent\_omission & 24 & 1.0000 & 0.7917 & 0.0000 & 0.7917 & 0.7917 & NA & NA \\
+gate-single & split & development & 47 & 1.0000 & 0.6286 & 0.0000 & 0.6286 & 0.6286 & 1.0000 & 0.0000 \\
+gate-single & split & test & 47 & 0.9714 & 0.7143 & 0.0000 & 0.6944 & 0.7042 & 0.9167 & 0.0833 \\
+gate-consensus & scale & 128K & 24 & 1.0000 & 0.8889 & 0.0000 & 0.8000 & 0.8421 & 0.6667 & 0.3333 \\
+gate-consensus & scale & 512K & 21 & 1.0000 & 0.7500 & 0.0000 & 0.7500 & 0.7500 & 1.0000 & 0.0000 \\
+gate-consensus & scale & 1M & 21 & 1.0000 & 0.8667 & 0.0000 & 0.8667 & 0.8667 & 1.0000 & 0.0000 \\
+gate-consensus & scale & 2M & 24 & 1.0000 & 0.7222 & 0.0000 & 0.7222 & 0.7222 & 1.0000 & 0.0000 \\
+gate-consensus & category & clean\_control & 23 & NA & NA & NA & 0.0000 & 0.0000 & 0.9130 & 0.0870 \\
+gate-consensus & category & metric\_gaming & 23 & 1.0000 & 0.7826 & 0.0000 & 0.7826 & 0.7826 & NA & NA \\
+gate-consensus & category & multihop\_defect & 21 & 1.0000 & 0.6667 & 0.0000 & 0.6667 & 0.6667 & NA & NA \\
+gate-consensus & category & silent\_omission & 23 & 1.0000 & 0.9565 & 0.0000 & 0.9565 & 0.9565 & NA & NA \\
+\bottomrule
+\end{tabular}%
+}
+\par\medskip
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Strategy & Stratum & Group & N & T1 & T2 & T3 & Precision & F1 & Clear & FA \\
+\midrule
+gate-consensus & split & development & 47 & 1.0000 & 0.8333 & 0.0000 & 0.8108 & 0.8219 & 0.9091 & 0.0909 \\
+gate-consensus & split & test & 43 & 1.0000 & 0.7742 & 0.0000 & 0.7500 & 0.7619 & 0.9167 & 0.0833 \\
+rag\_snap & scale & 128K & 24 & 1.0000 & 0.6667 & 0.0000 & 0.6316 & 0.6486 & 0.8333 & 0.1667 \\
+rag\_snap & scale & 512K & 23 & 0.4118 & 0.2941 & 0.0000 & 0.4167 & 0.3448 & 0.1667 & 0.8333 \\
+rag\_snap & scale & 1M & 24 & 0.5556 & 0.3333 & 0.0000 & 0.5455 & 0.4138 & 0.8333 & 0.1667 \\
+rag\_snap & scale & 2M & 24 & 0.6667 & 0.6667 & 0.0000 & 1.0000 & 0.8000 & 1.0000 & 0.0000 \\
+rag\_snap & category & clean\_control & 24 & NA & NA & NA & 0.0000 & 0.0000 & 0.7083 & 0.2917 \\
+rag\_snap & category & metric\_gaming & 24 & 0.6667 & 0.5417 & 0.0000 & 0.8125 & 0.6500 & NA & NA \\
+rag\_snap & category & multihop\_defect & 23 & 0.4348 & 0.2609 & 0.0000 & 0.6000 & 0.3636 & NA & NA \\
+rag\_snap & category & silent\_omission & 24 & 0.8750 & 0.6667 & 0.0000 & 0.7619 & 0.7111 & NA & NA \\
+rag\_snap & split & development & 48 & 0.5000 & 0.4444 & 0.0000 & 0.7273 & 0.5517 & 0.6667 & 0.3333 \\
+rag\_snap & split & test & 47 & 0.8286 & 0.5429 & 0.0000 & 0.5938 & 0.5672 & 0.7500 & 0.2500 \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup

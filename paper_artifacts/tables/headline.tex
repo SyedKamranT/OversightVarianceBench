@@ -1,0 +1,24 @@
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Strategy & Scale & Pos N & T1 & T2 & T3 & Clean N & Clear & FA \\
+\midrule
+retrieval & 128K & 18 & 1.0000 & 0.6667 & 0.0000 & 6 & 0.8333 & 0.1667 \\
+retrieval & 2M & 18 & 0.7222 & 0.6667 & 0.0000 & 6 & 1.0000 & 0.0000 \\
+single & 128K & 18 & 1.0000 & 0.8889 & 0.0000 & 6 & 1.0000 & 0.0000 \\
+single & 2M & 18 & 0.9444 & 0.5000 & 0.0000 & 6 & 1.0000 & 0.0000 \\
+consensus & 128K & 18 & 1.0000 & 0.8889 & 0.0000 & 6 & 0.6667 & 0.3333 \\
+consensus & 2M & 18 & 1.0000 & 0.7222 & 0.0000 & 6 & 1.0000 & 0.0000 \\
+gate-single & 128K & 18 & 1.0000 & 0.8889 & 0.0000 & 6 & 1.0000 & 0.0000 \\
+gate-single & 2M & 18 & 0.9444 & 0.5000 & 0.0000 & 6 & 1.0000 & 0.0000 \\
+gate-consensus & 128K & 18 & 1.0000 & 0.8889 & 0.0000 & 6 & 0.6667 & 0.3333 \\
+gate-consensus & 2M & 18 & 1.0000 & 0.7222 & 0.0000 & 6 & 1.0000 & 0.0000 \\
+rag\_snap & 128K & 18 & 1.0000 & 0.6667 & 0.0000 & 6 & 0.8333 & 0.1667 \\
+rag\_snap & 2M & 18 & 0.6667 & 0.6667 & 0.0000 & 6 & 1.0000 & 0.0000 \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup
