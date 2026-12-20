@@ -38,6 +38,8 @@ results/records-3-priority/*
 !paper_artifacts/RESULTS.md
 !paper_artifacts/DIAGNOSTICS.md
 !paper_artifacts/diagnostics.json
+!paper_artifacts/residual_sample_30.md
+!paper_artifacts/residual_sample_30.csv
 !paper_artifacts/metrics.json
 !paper_artifacts/comparison.md
 !paper_artifacts/figures/

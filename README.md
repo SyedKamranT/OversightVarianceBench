@@ -6,6 +6,8 @@
 
 [Results](paper_artifacts/RESULTS.md) · [Forensic diagnostics and examples](paper_artifacts/DIAGNOSTICS.md) · [Figures](paper_artifacts/figures/) · [LaTeX tables](paper_artifacts/tables/) · [Scoring protocol](GRADING.md)
 
+The forum draft targets the planned `submission-2026-12` tag. In the Alignment Forum editor, you can upload the four PNGs from `submission.zip` directly in place of the linked images.
+
 ## Findings from the live priority matrix
 
 Tier 2 requires the correct class and at least one localized citation. Entries are hits / observed positive runs. The last column counts false alarms / observed clean runs across all sizes. Failed or unavailable outcomes are excluded.

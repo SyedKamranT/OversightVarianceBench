@@ -12,6 +12,14 @@ LEDGER = "8bc753143bbb8454e4c34c2f784986839069347fcd0d5ed8dee0def176317fc4"
 CORPUS = "6dd79e544f7e1330d9719d54c482acaa3b6bfd8bf94e2223d8e310a5c9af4c8b"
 # SHA-256 over sorted relative path, NUL and binary file digest for each frozen release file.
 RELEASE = "b4d1ca000e493273fa3653d10a7396560a4a04b51756631bc3f26ec59c2b5f31"
+REVISION = "f24595052482ff2ca0984d1f756b98a29360ce70fc952174bd961a6a2b7a2f1b"
+NEW_TABLES = {
+    "table_link_recall.tex",
+    "table_citation_errors.tex",
+    "table_auc_intervals.tex",
+    "table_retrieval_repeats.tex",
+    "table_clean_ranks.tex",
+}
 SECRET = re.compile(
     rb"sk-[a-z0-9_-]{16,}|(?:gh[pousr]_|github_pat_|xox[baprs]-)[a-z0-9_-]{18,}|"
     rb"(?:AKIA|ASIA)[A-Z0-9]{16}|-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----|"
@@ -28,6 +36,23 @@ def require(condition, message):
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def original_sha(path):
+    """Keep the 50632b8 lock on all 37 files, including the pre-extension diagnostics."""
+    if path.name == "DIAGNOSTICS.md":
+        original, marker, _ = path.read_bytes().partition(b"\n## 5. Replay provenance")
+        require(marker, "Missing diagnostic extension")
+        return hashlib.sha256(original).hexdigest()
+    if path.name == "diagnostics.json":
+        data = json.loads(path.read_bytes())
+        data.pop("revision")
+        for trace in data["exposure"]:
+            for key in ("replay_sha256", "ranges_byte_equal", "estimated"):
+                trace.pop(key)
+        original = json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        return hashlib.sha256(original.encode()).hexdigest()
+    return sha(path)
 
 
 def integrity():
@@ -57,9 +82,17 @@ def integrity():
     ]
     for pattern in ("*.md", "*.json", "figures/fig*.pdf", "figures/fig*.png", "tables/*.tex"):
         files.extend(art.glob(pattern))
+    require(NEW_TABLES <= {p.name for p in files}, "Missing revision output")
+    additions = [p for p in files if p.name in NEW_TABLES | {"diagnostics.json", "DIAGNOSTICS.md"}]
+    revision = hashlib.sha256()
+    for path in sorted(additions, key=lambda p: p.name):
+        revision.update(path.name.encode() + b"\0" + path.read_bytes())
+    require(revision.hexdigest() == REVISION, "Revision diagnostics or tables changed")
+    # Editable sheets are compared with the sampled templates (except codes) in check_paper_numbers.
+    files = [p for p in files if p.name not in NEW_TABLES | {"residual_sample_30.md"}]
     digest = hashlib.sha256()
     for name in sorted(p.relative_to(ROOT).as_posix() for p in files):
-        digest.update(name.encode() + b"\0" + bytes.fromhex(sha(ROOT / name)))
+        digest.update(name.encode() + b"\0" + bytes.fromhex(original_sha(ROOT / name)))
     require(digest.hexdigest() == RELEASE, "Frozen release file set or content changed")
     print(f"Ledger, 32 bundle digests and {len(files)} frozen public files verified.")
 

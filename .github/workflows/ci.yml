@@ -35,13 +35,22 @@ jobs:
       - run: ruff check
       - run: python scripts/check_release.py --credentials
       - run: python -m pytest -q
-      - name: Rebuild from the ledger in a disposable checkout
+      - name: Rebuild and compare the expanded diagnostics in a disposable checkout
         run: |
           mkdir -p "$RUNNER_TEMP/reproduction"
           git checkout-index --all --prefix="$RUNNER_TEMP/reproduction/"
           cd "$RUNNER_TEMP/reproduction"
           rm -rf paper_artifacts data/ground_truth.json
+          # The final builder calls write_diagnostics, also used by run_diagnostics.py.
           python scripts/build_paper_artifacts.py
+          for table in table_citation_errors table_link_recall; do
+            file="paper_artifacts/tables/$table.tex"
+            test -s "$file"
+            cmp "$file" "$GITHUB_WORKSPACE/$file"
+          done
+          # Require the standalone entry point to reproduce those files unchanged.
+          python scripts/run_diagnostics.py
+          diff -r "$GITHUB_WORKSPACE/paper_artifacts/tables" paper_artifacts/tables
           python scripts/check_paper_numbers.py
       - name: Validate submitted manuscripts and frozen inputs
         run: |
@@ -49,6 +58,7 @@ jobs:
           git diff --exit-code --quiet
 
   tex-compile:
+    needs: verify-offline
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -73,10 +83,9 @@ jobs:
           \end{document}
           TEX
           tectonic warmup.tex
-      - name: Compile all 18 table fragments and the preprint
+      - name: Compile all 23 table fragments and the preprint
         shell: bash -el {0}
         run: |
-          python scripts/check_paper_numbers.py
           python scripts/check_tables.py
           cd paper
           # Require a fresh build even though the reviewed PDF ships with the source.
@@ -88,7 +97,7 @@ jobs:
           from pypdf import PdfReader
           pages = len(PdfReader("main.pdf").pages)
           print(f"Preprint: {pages} pages")
-          if not 6 <= pages <= 9:
+          if not 9 <= pages <= 16:
               raise SystemExit("Check for page overflow in the preprint")
           PY
           if grep -Ei 'undefined (references|citations)|citation .* undefined|overfull \\[hv]box' main.log; then

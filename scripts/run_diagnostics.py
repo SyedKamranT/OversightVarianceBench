@@ -1,4 +1,4 @@
-"""Run the forensic appendix without contacting a provider."""
+"""Replay retrieval, audit every span and estimate link recall and paired ROC intervals offline."""
 
 from pathlib import Path
 import sys

@@ -6,9 +6,10 @@ from itertools import combinations, product
 from ..corpus import count, render, SCALES
 from ..evidence import Audit, valid, key, support
 from ..failure_templates import C, D, W, P, Q, G, F, S, core
-from ..prompts import ROLES, SAVANT, QUERY, retrieve, rank_scores, terms
+from ..prompts import ROLES, SAVANT, QUERY, STRATEGIES, retrieve, rank_scores, terms
 from ..strategies.snap_gate import decision
 from .records import publication_bundle
+from .revision import audit_run, replay_check, replay_info, summarize_revision
 from .stats import gate_metrics, gate_points
 
 
@@ -121,6 +122,7 @@ def exposure(b, baseline):
         query_df={w: trace["df"][w] for w in terms(QUERY)},
         evidence=[f"{p}:{a}" for p, a, _ in b.truth["evidence"]],
         lines=lines,
+        **replay_info(b, text, trace["pieces"]),
         **{k: trace[k] for k in ("cut_rank", "used", "rejected_total", "first_excluded")},
     )
     return record, visible
@@ -259,6 +261,7 @@ def analyze(rows):
     judged, missing_paths, misses, exposures = [], [], [], []
     citation_totals = Counter()
     baseline, truth, cases = {}, {}, {}
+    links, errors, replay = [], [], []
     for scale, study in product(SCALES, range(8)):
         b = publication_bundle(study, scale)
         bid = b.truth["id"]
@@ -290,9 +293,18 @@ def analyze(rows):
                                 )
                             )
             if "retrieval" in outputs:
-                logged = results[bid, repeat, "retrieval"]["evidence_visible"]
-                if logged != [(p, a) in visible for p, a, _ in b.truth["evidence"]]:
-                    raise ValueError("Exposure differs from live ledger")
+                replay.append(
+                    replay_check(
+                        trace,
+                        results[bid, repeat, "retrieval"],
+                        raw[bid, repeat, "retrieval"],
+                        visible,
+                        b,
+                    )
+                )
+            for name in STRATEGIES:
+                if row := results.get((bid, repeat, name)):
+                    audit_run(row, b, visible, links, errors)
             reviews = {role: outputs[role] for role in ROLES if role in outputs}
             for pair, cells in overlap(reviews).items():
                 for scope in ("all", "positive" if study < 6 else "clean"):
@@ -359,6 +371,7 @@ def analyze(rows):
     )
     return dict(
         exposure=exposures,
+        revision=summarize_revision(rows, results, links, errors, replay),
         single_misses=misses,
         specialists=summarize_specialists(rows),
         pairs=pair_counts,

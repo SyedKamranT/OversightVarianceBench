@@ -51,12 +51,18 @@ def test_archive_and_failed_outcomes(rows):
 
 def test_rank_replay_and_public_clone(tmp_path):
     baseline = {}
-    for scale, rank, glob in [(128000, 18, True), (512000, 48, True), (2000000, 184, False)]:
+    for scale, rank, glob in [
+        (128000, 18, True),
+        (512000, 48, True),
+        (1000000, 97, False),
+        (2000000, 184, False),
+    ]:
         b = publication_bundle(6, scale, tmp_path)
         trace, mask = exposure(b, baseline)
         assert trace["lines"]["configs/paths.yaml:2"]["chunks"][0]["rank"] == rank
         assert trace["lines"]["data/shard_loader.py:4"]["visible"] == glob
         assert trace["used"] <= 24000 < trace["rejected_total"]
+        assert trace["ranges_byte_equal"]
         assert mask == retrieve(b)[1]
     assert not list(tmp_path.iterdir())
 
@@ -133,6 +139,6 @@ def test_booktabs():
     validate = run_path("scripts/check_tables.py")["validate"]
     assert tex("rag_snap & 10%") == r"rag\_snap \& 10\%"
     fragments = list((PAPER / "tables").glob("*.tex"))
-    assert len(fragments) == 18
+    assert len(fragments) == 23
     for f in fragments:
         validate(f)

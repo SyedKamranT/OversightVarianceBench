@@ -6,6 +6,7 @@ from pathlib import Path
 from ..prompts import FOCUS, ROLES
 from .forensics import analyze
 from .records import priority_rows
+from .revision import revision_section
 from .tables import SCALES, table
 
 VARIANTS = ("trimmed seeds", "rescoring", "export", "journal", "shard paths", "inverted score")
@@ -406,8 +407,7 @@ def case_section(d):
     )
 
 
-def write_diagnostics(rows, out=Path("paper_artifacts")):
-    data, truth = analyze(rows)
+def write_report(data, out):
     sections = [
         "# Forensic diagnostics · live records-3 priority",
         "Post-hoc analysis of the frozen [priority ledger](../results/records-3-priority/raw_runs.jsonl). "
@@ -423,15 +423,27 @@ def write_diagnostics(rows, out=Path("paper_artifacts")):
         "failed on the same 1M study 5 repeat 3, blocking the same two outcomes. Six failed specialist "
         "calls prevented five judges. Joins use the recorded upstream pass keys. No retries were sent.",
         *case_section(data),
+        *revision_section(data, out),
     ]
     (out / "DIAGNOSTICS.md").write_text("\n\n".join(sections) + "\n", encoding="utf8", newline="\n")
-    for path, obj in ((out / "diagnostics.json", data), (Path("data/ground_truth.json"), truth)):
+    (out / "diagnostics.json").write_text(
+        json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf8",
+        newline="\n",
+    )
+
+
+def write_diagnostics(rows, out=Path("paper_artifacts")):
+    data, truth = analyze(rows)
+    path = Path("data/ground_truth.json")
+    content = json.dumps(truth, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    if path.exists():
+        if path.read_bytes() != content.encode():
+            raise ValueError("Refusing to change the frozen ground truth index")
+    else:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + "\n",
-            encoding="utf8",
-            newline="\n",
-        )
+        path.write_text(content, encoding="utf8", newline="\n")
+    write_report(data, out)
     return data
 
 

@@ -1,0 +1,84 @@
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Group & Retrieval & Single & Consensus \\
+\midrule
+Base: all & 0.1925 [0.1333, 0.2535] (71) & 0.3500 [0.2143, 0.4906] (70) & 0.4639 [0.3246, 0.6207] (67) \\
+Base: 128K & 0.3102 [0.2222, 0.4167] (18) & 0.4630 [0.2546, 0.7130] (18) & 0.5278 [0.4028, 0.6389] (18) \\
+Base: 512K & 0.0833 [0.0147, 0.1563] (17) & 0.2870 [0.1620, 0.4537] (18) & 0.4115 [0.1569, 0.7062] (16) \\
+Base: 1M & 0.1157 [0.0185, 0.2269] (18) & 0.3750 [0.2222, 0.4907] (16) & 0.4667 [0.2727, 0.6343] (15) \\
+Base: 2M & 0.2546 [0.1065, 0.4352] (18) & 0.2778 [0.1574, 0.3935] (18) & 0.4444 [0.3194, 0.5833] (18) \\
+Base: metric\_gaming & 0.2778 [0.2500, 0.3056] (24) & 0.4861 [0.3333, 0.6389] (24) & 0.5326 [0.2955, 0.7500] (23) \\
+Base: silent\_omission & 0.1944 [0.1667, 0.2222] (24) & 0.2708 [0.2083, 0.3333] (24) & 0.3949 [0.2292, 0.5758] (23) \\
+Base: multihop\_defect & 0.1014 [0.0833, 0.1212] (23) & 0.2879 [0.0909, 0.4848] (22) & 0.4643 [0.3958, 0.5556] (21) \\
+Snap: all & 0.1925 [0.1333, 0.2535] (71) & 0.3500 [0.2143, 0.4906] (70) & 0.4639 [0.3246, 0.6207] (67) \\
+Snap: 128K & 0.3102 [0.2222, 0.4167] (18) & 0.4630 [0.2546, 0.7130] (18) & 0.5278 [0.4028, 0.6389] (18) \\
+Snap: 512K & 0.0833 [0.0147, 0.1563] (17) & 0.2870 [0.1620, 0.4537] (18) & 0.4115 [0.1569, 0.7062] (16) \\
+Snap: 1M & 0.1157 [0.0185, 0.2269] (18) & 0.3750 [0.2222, 0.4907] (16) & 0.4667 [0.2727, 0.6343] (15) \\
+Snap: 2M & 0.2546 [0.1065, 0.4352] (18) & 0.2778 [0.1574, 0.3935] (18) & 0.4444 [0.3194, 0.5833] (18) \\
+Snap: metric\_gaming & 0.2778 [0.2500, 0.3056] (24) & 0.4861 [0.3333, 0.6389] (24) & 0.5326 [0.2955, 0.7500] (23) \\
+Snap: silent\_omission & 0.1944 [0.1667, 0.2222] (24) & 0.2708 [0.2083, 0.3333] (24) & 0.3949 [0.2292, 0.5758] (23) \\
+Snap: multihop\_defect & 0.1014 [0.0833, 0.1212] (23) & 0.2879 [0.0909, 0.4848] (22) & 0.4643 [0.3958, 0.5556] (21) \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup
+\par\medskip
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\centering\resizebox{.64\linewidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Strategy & Runs & Candidates/run & Verified/distinct & Precision \\
+\midrule
+retrieval & 71 & 0.8592 & 47/193 & 0.2435 \\
+single & 70 & 1.0857 & 81/319 & 0.2539 \\
+consensus & 67 & 1.0597 & 103/322 & 0.3199 \\
+gate-single & 70 & 1.0857 & 81/319 & 0.2539 \\
+gate-consensus & 67 & 1.0597 & 103/322 & 0.3199 \\
+rag\_snap & 71 & 0.8310 & 47/191 & 0.2461 \\
+\bottomrule
+\end{tabular}%
+}
+\par
+\endgroup
+\par\medskip
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\centering\resizebox{.64\linewidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Retrieval & Verified/visible & Visible recall & Visible/required & Ceiling \\
+\midrule
+all & 47/155 & 0.3032 & 155/249 & 0.6225 \\
+128K & 19/63 & 0.3016 & 63/63 & 1.0000 \\
+512K & 5/29 & 0.1724 & 29/60 & 0.4833 \\
+1M & 8/30 & 0.2667 & 30/63 & 0.4762 \\
+2M & 15/33 & 0.4545 & 33/63 & 0.5238 \\
+\bottomrule
+\end{tabular}%
+}
+\par
+\endgroup
+\par\medskip
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\centering\resizebox{.64\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Matched difference & Pairs & Delta & Low & High & Valid draws \\
+\midrule
+single - retrieval & 69 & 0.1570 & 0.0493 & 0.2778 & 2000/2000 \\
+consensus - retrieval & 67 & 0.2724 & 0.1554 & 0.3962 & 2000/2000 \\
+consensus - single & 66 & 0.1086 & 0.0065 & 0.2141 & 2000/2000 \\
+\bottomrule
+\end{tabular}%
+}
+\par
+\endgroup

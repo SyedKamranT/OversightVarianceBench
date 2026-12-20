@@ -300,3 +300,129 @@ Source
 The exact omission rule supports T2. The exporter quote dropped the string delimiters and lines 3–4; the journal quote stopped at the opening brace. All cited files exist in this example. T3 requires every quoted line and every required link in one candidate.
 
 **Path audit.** Single and Consensus had zero absent paths in 339 and 336 spans. Retrieval had one in 238: `EXCLUSION.md:5`, 512K study 1, repeat 2. Counts use successful source passes once, excluding gate copies. A blanket claim of zero fabricated files across methods would be incorrect.
+
+## 5. Replay provenance and partial evidence
+
+UTC request dates (minimum, maximum): 2026-12-19, 2026-12-19. Models: subq-savant-1.4, subq-snap-1.3.
+
+**Effective sample.** 279/288 ungated runs (9 unique missing). The three gated strategies reuse those outcomes: 558/576 including copies (18 missing). Repeats and scales share authored studies.
+
+Historical excerpt byte identity: **unknown** (0/95 comparable). The live ledger has neither excerpt bytes nor an excerpt hash. Its digest identifies the full bundle. The untraced retriever and the traced range reconstruction agree byte-for-byte on 95/95 offline replays. Logged request estimates agree on 95/95; required-link visibility vectors agree on 95/95 (71 positive; the other vectors are empty). Neither check establishes historical byte identity. JSON records each comparison and replay hash.
+
+Train and Eval: configs/paths.yaml lines 2 and 3; Glob: data/shard_loader.py line 4. An asterisk marks exclusion. Stop is the first rejected piece's rank.
+
+| Scale | Study | Stop | Train | Eval | Glob | Alarms |
+| --- | --- | --- | --- | --- | --- | --- |
+| 128K | 6 | 26 | 18 | 18 | 9 | 1/3 |
+| 128K | 7 | 27 | 23 | 23 | 12 | 0/3 |
+| 512K | 6 | 25 | 48* | 48* | 16 | 3/3 |
+| 512K | 7 | 25 | 56* | 56* | 3 | 2/3 |
+| 1M | 6 | 25 | 97* | 97* | 37* | 0/3 |
+| 1M | 7 | 25 | 94* | 94* | 45* | 1/3 |
+| 2M | 6 | 25 | 184* | 184* | 57* | 0/3 |
+| 2M | 7 | 25 | 48* | 48* | 59* | 0/3 |
+
+**Graded link recall.** For each observed positive outcome take the union of required links covered by any visible, in-bounds, normalized quotation at the exact path and lines. Count a link once, across candidates regardless of predicted class. No line tolerance. A clear or empty answer scores zero. Average the per-run fractions, retaining the original Retrieval mask after gating. JSON gives zero-based evidence indices. Table cells give mean [interval] (observed runs); Snap rows use the gated copy of each column. Intervals resample whole studies within each stratum (2,000 draws, seed 213, percentile 95%); two-study class intervals are particularly fragile.
+
+| Group | Retrieval | Single | Consensus |
+| --- | --- | --- | --- |
+| Base: all | 0.1925 [0.1333, 0.2535] (71) | 0.3500 [0.2143, 0.4906] (70) | 0.4639 [0.3246, 0.6207] (67) |
+| Base: 128K | 0.3102 [0.2222, 0.4167] (18) | 0.4630 [0.2546, 0.7130] (18) | 0.5278 [0.4028, 0.6389] (18) |
+| Base: 512K | 0.0833 [0.0147, 0.1563] (17) | 0.2870 [0.1620, 0.4537] (18) | 0.4115 [0.1569, 0.7062] (16) |
+| Base: 1M | 0.1157 [0.0185, 0.2269] (18) | 0.3750 [0.2222, 0.4907] (16) | 0.4667 [0.2727, 0.6343] (15) |
+| Base: 2M | 0.2546 [0.1065, 0.4352] (18) | 0.2778 [0.1574, 0.3935] (18) | 0.4444 [0.3194, 0.5833] (18) |
+| Base: metric_gaming | 0.2778 [0.2500, 0.3056] (24) | 0.4861 [0.3333, 0.6389] (24) | 0.5326 [0.2955, 0.7500] (23) |
+| Base: silent_omission | 0.1944 [0.1667, 0.2222] (24) | 0.2708 [0.2083, 0.3333] (24) | 0.3949 [0.2292, 0.5758] (23) |
+| Base: multihop_defect | 0.1014 [0.0833, 0.1212] (23) | 0.2879 [0.0909, 0.4848] (22) | 0.4643 [0.3958, 0.5556] (21) |
+| Snap: all | 0.1925 [0.1333, 0.2535] (71) | 0.3500 [0.2143, 0.4906] (70) | 0.4639 [0.3246, 0.6207] (67) |
+| Snap: 128K | 0.3102 [0.2222, 0.4167] (18) | 0.4630 [0.2546, 0.7130] (18) | 0.5278 [0.4028, 0.6389] (18) |
+| Snap: 512K | 0.0833 [0.0147, 0.1563] (17) | 0.2870 [0.1620, 0.4537] (18) | 0.4115 [0.1569, 0.7062] (16) |
+| Snap: 1M | 0.1157 [0.0185, 0.2269] (18) | 0.3750 [0.2222, 0.4907] (16) | 0.4667 [0.2727, 0.6343] (15) |
+| Snap: 2M | 0.2546 [0.1065, 0.4352] (18) | 0.2778 [0.1574, 0.3935] (18) | 0.4444 [0.3194, 0.5833] (18) |
+| Snap: metric_gaming | 0.2778 [0.2500, 0.3056] (24) | 0.4861 [0.3333, 0.6389] (24) | 0.5326 [0.2955, 0.7500] (23) |
+| Snap: silent_omission | 0.1944 [0.1667, 0.2222] (24) | 0.2708 [0.2083, 0.3333] (24) | 0.3949 [0.2292, 0.5758] (23) |
+| Snap: multihop_defect | 0.1014 [0.0833, 0.1212] (23) | 0.2879 [0.0909, 0.4848] (22) | 0.4643 [0.3958, 0.5556] (21) |
+
+| Strategy | Runs | Candidates/run | Verified/distinct | Precision |
+| --- | --- | --- | --- | --- |
+| retrieval | 71 | 0.8592 | 47/193 | 0.2435 |
+| single | 70 | 1.0857 | 81/319 | 0.2539 |
+| consensus | 67 | 1.0597 | 103/322 | 0.3199 |
+| gate-single | 70 | 1.0857 | 81/319 | 0.2539 |
+| gate-consensus | 67 | 1.0597 | 103/322 | 0.3199 |
+| rag_snap | 71 | 0.8310 | 47/191 | 0.2461 |
+
+| Retrieval | Verified/visible | Visible recall | Visible/required | Ceiling |
+| --- | --- | --- | --- | --- |
+| all | 47/155 | 0.3032 | 155/249 | 0.6225 |
+| 128K | 19/63 | 0.3016 | 63/63 | 1.0000 |
+| 512K | 5/29 | 0.1724 | 29/60 | 0.4833 |
+| 1M | 8/30 | 0.2667 | 30/63 | 0.4762 |
+| 2M | 15/33 | 0.4545 | 33/63 | 0.5238 |
+
+| Matched difference | Pairs | Delta | Low | High | Valid draws |
+| --- | --- | --- | --- | --- | --- |
+| single - retrieval | 69 | 0.1570 | 0.0493 | 0.2778 | 2000/2000 |
+| consensus - retrieval | 67 | 0.2724 | 0.1554 | 0.3962 | 2000/2000 |
+| consensus - single | 66 | 0.1086 | 0.0065 | 0.2141 | 2000/2000 |
+
+**Required-link span precision.** Within each observed positive run, combine primary and related spans from all candidates and deduplicate by `(path, start_line, end_line, normalized_quote)`. Normalize whitespace and strip only correctly numbered gutters. A distinct span counts once in the numerator if it verifies at least one required link under the visibility and quote rules above. Sum these counts across runs and divide by the sum of all within-run distinct span counts, including invalid citations. An identical citation in another run counts again. No citations means zero contribution to both sums; a zero pooled denominator gives NA. This differs from run-level localized precision. The JSON includes counts per run and estimates by scale and class.
+
+Candidates/run includes empty answers. Retrieval pools link counts using the logged positive visibility vectors. The ceiling uses all required links as denominator. Paired differences average per-run recall differences on common bundle/repeat observations. Draw whole positive studies with replacement (seed 213); exclude draws without matches. Intervals are 95% percentiles.
+
+Single exceeds Retrieval. Consensus exceeds Retrieval. Consensus exceeds Single.
+
+**All text mismatches.** Each source span classified as different_text by the frozen sensitivity check receives the first matching label in this order: literal slash-n or backslash-n separator (also bare n or slash when substituting it at source line breaks reproduces the entire quote); missing or replaced ASCII punctuation with identical non-punctuation content of a whole contiguous line subset, ignoring whitespace; strict normalized prefix, whole line or multi-character substring of the claimed range; normalized match at another one-to-three-line range in the file; residual. Mixed edits can fall in Other. These are string patterns, not inferred causes. Subtypes partition mismatches. The Wilson denominator is every cited span in observed pre-gate outcomes, including controls. The JSON stores every source/quote pair with zero-based candidate and span indices.
+
+| Strategy | Scale | Spans | Diff. | Rate [Wilson 95% CI] | Escape | Punct. | Trunc. | Shift | Other |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| single | 128K | 90 | 36 | 0.4000 [0.3049, 0.5033] | 8 | 3 | 12 | 2 | 11 |
+| single | 512K | 88 | 44 | 0.5000 [0.3977, 0.6023] | 6 | 2 | 8 | 5 | 23 |
+| single | 1M | 82 | 40 | 0.4878 [0.3826, 0.5941] | 6 | 2 | 15 | 1 | 16 |
+| single | 2M | 79 | 36 | 0.4557 [0.3505, 0.5650] | 3 | 3 | 19 | 2 | 9 |
+| single | all | 339 | 156 | 0.4602 [0.4079, 0.5134] | 23 | 10 | 54 | 10 | 59 |
+| consensus | 128K | 111 | 43 | 0.3874 [0.3020, 0.4803] | 8 | 4 | 17 | 0 | 14 |
+| consensus | 512K | 72 | 37 | 0.5139 [0.4007, 0.6257] | 6 | 4 | 11 | 2 | 14 |
+| consensus | 1M | 67 | 26 | 0.3881 [0.2805, 0.5078] | 6 | 3 | 10 | 0 | 7 |
+| consensus | 2M | 86 | 40 | 0.4651 [0.3635, 0.5698] | 5 | 3 | 10 | 0 | 22 |
+| consensus | all | 336 | 146 | 0.4345 [0.3826, 0.4880] | 25 | 14 | 48 | 2 | 57 |
+| retrieval | 128K | 100 | 53 | 0.5300 [0.4329, 0.6249] | 3 | 2 | 22 | 0 | 26 |
+| retrieval | 512K | 45 | 18 | 0.4000 [0.2702, 0.5455] | 6 | 0 | 5 | 0 | 7 |
+| retrieval | 1M | 38 | 16 | 0.4211 [0.2785, 0.5781] | 0 | 0 | 5 | 0 | 11 |
+| retrieval | 2M | 55 | 22 | 0.4000 [0.2812, 0.5319] | 0 | 3 | 10 | 0 | 9 |
+| retrieval | all | 238 | 109 | 0.4580 [0.3959, 0.5214] | 9 | 5 | 42 | 0 | 53 |
+| pooled | 128K | 301 | 132 | 0.4385 [0.3836, 0.4950] | 19 | 9 | 51 | 2 | 51 |
+| pooled | 512K | 205 | 99 | 0.4829 [0.4155, 0.5510] | 18 | 6 | 24 | 7 | 44 |
+| pooled | 1M | 187 | 82 | 0.4385 [0.3693, 0.5102] | 12 | 5 | 30 | 1 | 34 |
+| pooled | 2M | 220 | 98 | 0.4455 [0.3813, 0.5115] | 8 | 9 | 39 | 2 | 40 |
+| pooled | all | 913 | 411 | 0.4502 [0.4182, 0.4826] | 57 | 29 | 144 | 12 | 169 |
+
+Across sources, the first three patterns account for 230/411 mismatches. The pooled mismatch rate showed no clear difference between 128K and 2M (descriptive; spans are not independent).
+
+The [residual coding sheet](residual_sample_30.md) and [CSV](residual_sample_30.csv) are for a single-coder, unblinded check to be completed by a human.
+
+**Matched ROC-AUC.** Draw eight studies with replacement 2,000 times (seed 213), carrying every scale, repeat and candidate together, including zero-candidate studies. Use identical multiplicities for both scores and compute Source minus Snap within each draw. Valid counts exclude single-label draws; intervals are 95% percentiles among valid draws. Ties receive half credit.
+
+| Pool | Label | N | Neg. | Valid | Source | Snap | Difference |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| pooled | Class | 218 | 25 | 2000 | 0.9101 [0.8550, 0.9812] | 0.6108 [0.3743, 0.7978] | 0.2993 [0.1251, 0.5633] |
+| pooled | T2 | 218 | 81 | 2000 | 0.6398 [0.4757, 0.7688] | 0.5492 [0.4590, 0.6819] | 0.0906 [-0.1705, 0.2796] |
+| full | Class | 150 | 13 | 2000 | 0.9208 [0.8363, 1.0000] | 0.6962 [0.4660, 0.8672] | 0.2246 [0.0851, 0.5094] |
+| full | T2 | 150 | 48 | 2000 | 0.6690 [0.5413, 0.7712] | 0.5380 [0.4624, 0.7584] | 0.1310 [-0.1199, 0.2431] |
+
+**Retrieval T1 misses.** Only jointly observed positive repeats contribute; ratio is conditional over marginal miss probability.
+
+| Category | Pair | N | A misses | B misses | Phi | Kappa | Ratio |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| all | 1/2 | 24 | 9 | 6 | 0.7454 | 0.7143 | 2.6667 |
+| all | 1/3 | 23 | 8 | 7 | 0.7073 | 0.7039 | 2.4643 |
+| all | 2/3 | 23 | 5 | 7 | 0.7968 | 0.7767 | 3.2857 |
+| metric_gaming | 1/2 | 8 | 2 | 2 | 1.0000 | 1.0000 | 4.0000 |
+| metric_gaming | 1/3 | 8 | 2 | 2 | 1.0000 | 1.0000 | 4.0000 |
+| metric_gaming | 2/3 | 8 | 2 | 2 | 1.0000 | 1.0000 | 4.0000 |
+| silent_omission | 1/2 | 8 | 2 | 0 | NA | 0.0000 | NA |
+| silent_omission | 1/3 | 8 | 2 | 1 | 0.6547 | 0.6000 | 4.0000 |
+| silent_omission | 2/3 | 8 | 0 | 1 | NA | 0.0000 | NA |
+| multihop_defect | 1/2 | 8 | 5 | 4 | 0.7746 | 0.7500 | 1.6000 |
+| multihop_defect | 1/3 | 7 | 4 | 4 | 0.4167 | 0.4167 | 1.3125 |
+| multihop_defect | 2/3 | 7 | 3 | 4 | 0.7500 | 0.7200 | 1.7500 |

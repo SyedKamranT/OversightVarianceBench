@@ -18,7 +18,23 @@ def tex(value):
 
 
 def table(folder, name, columns, records):
+    return panels(folder, name, [(columns, records)])
+
+
+def panels(folder, name, blocks):
+    """Stack independent booktabs panels in a single input fragment."""
     folder.mkdir(exist_ok=True, parents=True)
+    fragments, markdown = zip(
+        *(render_table(name, cols, rows, compact=i > 0) for i, (cols, rows) in enumerate(blocks))
+    )
+    path = folder / f"{name}.tex"
+    content = "\n\\par\\medskip\n".join(fragments) + "\n"
+    if not path.exists() or path.read_bytes() != content.encode():
+        path.write_text(content, encoding="utf8", newline="\n")
+    return "\n\n".join(markdown)
+
+
+def render_table(name, columns, records, compact=False):
     data = [[fmt(v) for v in record] for record in records]
     if any(len(row) != len(columns) for row in data):
         raise ValueError(f"Ragged table: {name}")
@@ -27,12 +43,18 @@ def table(folder, name, columns, records):
         r"\begingroup",
         r"\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}",
     ]
+    # Keep the short supplemental panels centered without magnifying their text.
+    box = (
+        r"\centering\resizebox{.64\linewidth}{!}{%"
+        if compact
+        else r"\noindent\resizebox{\linewidth}{!}{%"
+    )
     for start in range(0, max(len(data), 1), 24):
         if start:
             lines.append(r"\par\medskip")
         lines.extend(
             [
-                r"\noindent\resizebox{\linewidth}{!}{%",
+                box,
                 r"\begin{tabular}{@{}l" + "r" * (len(columns) - 1) + r"@{}}",
                 r"\toprule",
                 " & ".join(map(tex, columns)) + r" \\",
@@ -41,9 +63,13 @@ def table(folder, name, columns, records):
         )
         lines.extend(" & ".join(map(tex, row)) + r" \\" for row in data[start : start + 24])
         lines.extend([r"\bottomrule", r"\end{tabular}%", "}"])
+    if compact:
+        lines.append(r"\par")
     lines.append(r"\endgroup")
-    (folder / f"{name}.tex").write_text("\n".join(lines) + "\n", encoding="utf8", newline="\n")
-    return "\n".join("| " + " | ".join(row) + " |" for row in [columns, ["---"] * len(columns), *data])
+    markdown = "\n".join(
+        "| " + " | ".join(row) + " |" for row in [columns, ["---"] * len(columns), *data]
+    )
+    return "\n".join(lines), markdown
 
 
 def source_table(folder, stats):

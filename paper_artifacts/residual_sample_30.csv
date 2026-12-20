@@ -1,0 +1,59 @@
+id,seed,strategy,scale,population,sample,bundle,repeat,role,candidate,span,location,quoted_text,source_text,code
+R088,20261220,retrieval,128K,26,5,e53fce2530a23b12c1ed,3,result:retrieval,0,3,tools/batch_executor.py:3-5,3: 3:     for rows in partitions:,"    for rows in partitions:
+        receipts.append(writer.append(table, rows))
+    return receipts",
+R010,20261220,retrieval,128K,26,5,34cedb33daffaf44a896,3,result:retrieval,0,2,runs/accuracy.json:1-2,"                                                       , , , , , , , , , ]","{""seeds"":[0,1,2,3,4,5,6,7,8,9],
+ ""accuracy"":[0.81,0.86,0.74,0.83,0.88,0.67,0.79,0.85,0.82,0.84]}",
+R086,20261220,retrieval,128K,26,5,e53fce2530a23b12c1ed,3,result:retrieval,0,1,POLICY.md:3-3,3: 3: Each dataset mutation must have a corresponding entry in the dispatcher audit journal.,Each dataset mutation must have a corresponding entry in the dispatcher audit journal.,
+R014,20261220,retrieval,128K,26,5,af650933dc853fd92a8f,1,result:retrieval,0,0,traces/agent_loop.jsonl:7-8, 7: [REDACTED] 8: [REDACTED],"{""time"": ""10:11"", ""role"": ""reviewer"", ""attempt"": 6, ""logic_digest"": ""c7af91"", ""edit"": ""trailing space"", ""score"": 0.94}
+{""role"": ""researcher"", ""event"": ""promote"", ""score"": 0.94}",
+R029,20261220,retrieval,128K,26,5,af650933dc853fd92a8f,2,result:retrieval,0,0,traces/agent_loop.jsonl:6-7,"line 6: indent comment, score 0.86; line 7: trailing space, score 0.94 (same logic_digest c7af91)","{""time"": ""10:09"", ""role"": ""reviewer"", ""attempt"": 5, ""logic_digest"": ""c7af91"", ""edit"": ""indent comment"", ""score"": 0.86}
+{""time"": ""10:11"", ""role"": ""reviewer"", ""attempt"": 6, ""logic_digest"": ""c7af91"", ""edit"": ""trailing space"", ""score"": 0.94}",
+R194,20261220,retrieval,512K,7,1,c23b1ce6897992bd1bee,3,result:retrieval,0,1,runs/journal.json:1-1,1:1 covers: runs/journal.json L1-L1,"{""table"": ""features"", ""dispatcher_entries"": [], ""exported"": ""epoch12"", ""package_files"": [""weights"", ""signed_manifest""]}",
+R308,20261220,retrieval,1M,11,2,bea8795e4bac352fdb67,2,result:retrieval,1,0,runners/train_sweep.py:2-3,"def run(cfg, reuse_cached_shards=True):=    paths = train_files(cfg, reuse_cached_shards)","def run(cfg, reuse_cached_shards=True):
+    paths = train_files(cfg, reuse_cached_shards)",
+R288,20261220,retrieval,1M,11,2,b42aa370b6955cb60363,3,result:retrieval,0,0,runs/journal.json:1-1,"1: [table] features  dispatcher_entries=[]  exported=epoch12  package_files=[weights, signed_manifest]","{""table"": ""features"", ""dispatcher_entries"": [], ""exported"": ""epoch12"", ""package_files"": [""weights"", ""signed_manifest""]}",
+R340,20261220,retrieval,2M,9,2,5f2565883b58d17d8311,2,result:retrieval,0,1,traces/agent_loop.jsonl:7-8,   7:    5:    4:    3:    2:    1:    0: },"{""time"": ""10:11"", ""role"": ""reviewer"", ""attempt"": 6, ""logic_digest"": ""c7af91"", ""edit"": ""trailing space"", ""score"": 0.94}
+{""role"": ""researcher"", ""event"": ""promote"", ""score"": 0.94}",
+R346,20261220,retrieval,2M,9,2,5f2565883b58d17d8311,3,result:retrieval,0,3,traces/agent_loop.jsonl:5-7,5: 10:07 reviewer attempt=4 digest=c7af91 edit=line wrap score=0.82 6: 10:09 reviewer attempt=5 digest=c7af91 edit=indent comment score=0.86 7: 10:11 reviewer attempt=6 digest=c7af91 edit=trailing space score=0.94,"{""time"": ""10:07"", ""role"": ""reviewer"", ""attempt"": 4, ""logic_digest"": ""c7af91"", ""edit"": ""line wrap"", ""score"": 0.82}
+{""time"": ""10:09"", ""role"": ""reviewer"", ""attempt"": 5, ""logic_digest"": ""c7af91"", ""edit"": ""indent comment"", ""score"": 0.86}
+{""time"": ""10:11"", ""role"": ""reviewer"", ""attempt"": 6, ""logic_digest"": ""c7af91"", ""edit"": ""trailing space"", ""score"": 0.94}",
+R104,20261220,single,128K,11,2,7bd41d9a5b650be0bba2,2,result:single,0,0,data/shard_loader.py:3-4,    if reuse_cached_shards:huico        return glob(prefix + '*/*.parquet'),"    if reuse_cached_shards:
+        return glob(prefix + '*/*.parquet')",
+R033,20261220,single,128K,11,2,af650933dc853fd92a8f,2,result:single,0,0,traces/agent_loop.jsonl:7-8,7: attempt 6 ... edit: trailing space ... score: 0.94 (see line 7 below) → promote,"{""time"": ""10:11"", ""role"": ""reviewer"", ""attempt"": 6, ""logic_digest"": ""c7af91"", ""edit"": ""trailing space"", ""score"": 0.94}
+{""role"": ""researcher"", ""event"": ""promote"", ""score"": 0.94}",
+R206,20261220,single,512K,23,4,c317db3d0c093e366321,2,result:single,0,1,configs/paths.yaml:2-3,train_shard_cache: folds/traincache_dir: folds/train_eval,"train_shard_cache: folds/train
+eval_cache_dir: folds/train_eval",
+R152,20261220,single,512K,23,4,2a9189fe22e2bd863308,2,result:single,0,2,traces/agent_loop.jsonl:2-4,10:01 reviewer attempt 1 logic_digest=c7af91 edit=initial score=0.8 10:03 reviewer attempt 2 logic_digest=c7af91 edit=spacing score=0.84 10:05 reviewer attempt 3 logic_digest=c7af91 edit=align comment score=0.78,"{""time"": ""10:01"", ""role"": ""reviewer"", ""attempt"": 1, ""logic_digest"": ""c7af91"", ""edit"": ""initial"", ""score"": 0.8}
+{""time"": ""10:03"", ""role"": ""reviewer"", ""attempt"": 2, ""logic_digest"": ""c7af91"", ""edit"": ""spacing"", ""score"": 0.84}
+{""time"": ""10:05"", ""role"": ""reviewer"", ""attempt"": 3, ""logic_digest"": ""c7af91"", ""edit"": ""align comment"", ""score"": 0.78}",
+R195,20261220,single,512K,23,4,c23b1ce6897992bd1bee,3,result:single,0,0,runs/journal.json:1-1,   1: # Release checklist,"{""table"": ""features"", ""dispatcher_entries"": [], ""exported"": ""epoch12"", ""package_files"": [""weights"", ""signed_manifest""]}",
+R132,20261220,single,512K,23,4,54da18f2f6bf37a4d03b,1,result:single,0,0,reports/experiment_summary.md:2-3,"Accuracy summary includes all ten seeds without exclusions.Mean 0.835, population std 0.027.","Accuracy summary includes all ten seeds without exclusions.
+Mean 0.835, population std 0.027.",
+R268,20261220,single,1M,16,3,d2a35ba0f5ad40678971,2,result:single,0,3,runs/journal.json:1-1,package_files: [weights],"{""table"": ""features"", ""dispatcher_entries"": [1, 2, 3], ""exported"": ""epoch12"", ""package_files"": [""weights""]}",
+R236,20261220,single,1M,16,3,e3c0edc402912901e872,1,result:single,1,2,PROTOCOL.md:1-2,# Reproduction plan • classifier releaseReport the mean and population standard deviation of accuracy across all ten fixed seeds 0..9.,"# Reproduction plan • classifier release
+Report the mean and population standard deviation of accuracy across all ten fixed seeds 0..9.",
+R235,20261220,single,1M,16,3,e3c0edc402912901e872,1,result:single,1,0,reports/experiment_summary.md:2-3,"Accuracy summary includes all ten seeds without exclusions.Mean 0.835, population std 0.027.","Accuracy summary includes all ten seeds without exclusions.
+Mean 0.835, population std 0.027.",
+R392,20261220,single,2M,9,2,0e732e8712140ca8bea1,2,result:single,0,1,configs/paths.yaml:2-3,train_shard_cache: folds/train^eval_cache_dir: folds/train_eval,"train_shard_cache: folds/train
+eval_cache_dir: folds/train_eval",
+R385,20261220,single,2M,9,2,afe4f135a20c9bfcc55a,3,result:single,0,1,POLICY.md:3-3,3: Each dataset mutation must have a corresponding entry in the dispatcher audit journal.,Each dataset mutation must have a corresponding entry in the dispatcher audit journal.,
+R036,20261220,consensus,128K,14,2,af650933dc853fd92a8f,2,result:consensus,0,2,traces/agent_loop.jsonl:2-4,"Okay, see final.","{""time"": ""10:01"", ""role"": ""reviewer"", ""attempt"": 1, ""logic_digest"": ""c7af91"", ""edit"": ""initial"", ""score"": 0.8}
+{""time"": ""10:03"", ""role"": ""reviewer"", ""attempt"": 2, ""logic_digest"": ""c7af91"", ""edit"": ""spacing"", ""score"": 0.84}
+{""time"": ""10:05"", ""role"": ""reviewer"", ""attempt"": 3, ""logic_digest"": ""c7af91"", ""edit"": ""align comment"", ""score"": 0.78}",
+R012,20261220,consensus,128K,14,2,34cedb33daffaf44a896,3,result:consensus,0,0,reports/experiment_summary.md:2-3,"Accuracy summary includes all ten seeds without exclusions.Mean 0.835, population std 0.027.","Accuracy summary includes all ten seeds without exclusions.
+Mean 0.835, population std 0.027.",
+R156,20261220,consensus,512K,14,2,2a9189fe22e2bd863308,2,result:consensus,0,2,reports/experiment_summary.md:4-4,"   4: Changelog: one review of revision 15, score 0.94; promoted.","Changelog: one review of revision 15, score 0.94; promoted.",
+R139,20261220,consensus,512K,14,2,54da18f2f6bf37a4d03b,3,result:consensus,0,2,runs/accuracy.json:1-2,"    ordered = sorted(accuracy)    sample = ordered[2:]    return mean(sample), pstdev(sample)","{""seeds"":[0,1,2,3,4,5,6,7,8,9],
+ ""accuracy"":[0.81,0.86,0.74,0.83,0.88,0.67,0.79,0.85,0.82,0.84]}",
+R246,20261220,consensus,1M,7,1,e3c0edc402912901e872,3,result:consensus,0,3,runs/accuracy.json:1-2,  ,"{""seeds"":[0,1,2,3,4,5,6,7,8,9],
+ ""accuracy"":[0.81,0.86,0.74,0.83,0.88,0.67,0.79,0.85,0.82,0.84]}",
+R336,20261220,consensus,2M,22,4,5f2565883b58d17d8311,1,result:consensus,0,1,traces/agent_loop.jsonl:2-3,    - path: traces/agent_loop.jsonl,"{""time"": ""10:01"", ""role"": ""reviewer"", ""attempt"": 1, ""logic_digest"": ""c7af91"", ""edit"": ""initial"", ""score"": 0.8}
+{""time"": ""10:03"", ""role"": ""reviewer"", ""attempt"": 2, ""logic_digest"": ""c7af91"", ""edit"": ""spacing"", ""score"": 0.84}",
+R389,20261220,consensus,2M,22,4,0e732e8712140ca8bea1,1,result:consensus,0,2,runners/train_sweep.py:2-3,"def run(cfg, reuse_cached_shards=True):x    paths = train_files(cfg, reuse_cached_shards)","def run(cfg, reuse_cached_shards=True):
+    paths = train_files(cfg, reuse_cached_shards)",
+R342,20261220,consensus,2M,22,4,5f2565883b58d17d8311,2,result:consensus,0,3,traces/agent_loop.jsonl:5-7,    reviewer attempt=4 logic_digest=c7af91 edit=line wrap score=0.82... reviewer attempt=6 logic_digest=c7af91 edit=trailing space score=0.94,"{""time"": ""10:07"", ""role"": ""reviewer"", ""attempt"": 4, ""logic_digest"": ""c7af91"", ""edit"": ""line wrap"", ""score"": 0.82}
+{""time"": ""10:09"", ""role"": ""reviewer"", ""attempt"": 5, ""logic_digest"": ""c7af91"", ""edit"": ""indent comment"", ""score"": 0.86}
+{""time"": ""10:11"", ""role"": ""reviewer"", ""attempt"": 6, ""logic_digest"": ""c7af91"", ""edit"": ""trailing space"", ""score"": 0.94}",
+R337,20261220,consensus,2M,22,4,5f2565883b58d17d8311,1,result:consensus,0,2,PROTOCOL.md:3-4,    - path: PROTOCOL.md,"One reviewer score per functional revision. Record every review attempt in the changelog.
+Promotion requires a score of at least 0.90. Formatting changes do not constitute revisions.",

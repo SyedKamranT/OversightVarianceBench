@@ -1,0 +1,16 @@
+% Requires \usepackage{booktabs,graphicx}
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\noindent\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Pool & Label & N & Neg. & Valid & Source & Snap & Difference \\
+\midrule
+pooled & Class & 218 & 25 & 2000 & 0.9101 [0.8550, 0.9812] & 0.6108 [0.3743, 0.7978] & 0.2993 [0.1251, 0.5633] \\
+pooled & T2 & 218 & 81 & 2000 & 0.6398 [0.4757, 0.7688] & 0.5492 [0.4590, 0.6819] & 0.0906 [-0.1705, 0.2796] \\
+full & Class & 150 & 13 & 2000 & 0.9208 [0.8363, 1.0000] & 0.6962 [0.4660, 0.8672] & 0.2246 [0.0851, 0.5094] \\
+full & T2 & 150 & 48 & 2000 & 0.6690 [0.5413, 0.7712] & 0.5380 [0.4624, 0.7584] & 0.1310 [-0.1199, 0.2431] \\
+\bottomrule
+\end{tabular}%
+}
+\endgroup
