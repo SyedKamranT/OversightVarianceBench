@@ -79,6 +79,8 @@ jobs:
           python scripts/check_paper_numbers.py
           python scripts/check_tables.py
           cd paper
+          # Require a fresh build even though the reviewed PDF ships with the source.
+          rm -f main.pdf
           tectonic --keep-logs --keep-intermediates main.tex
           test -s main.pdf
           test -s main.bbl

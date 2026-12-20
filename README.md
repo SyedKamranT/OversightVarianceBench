@@ -1,6 +1,6 @@
 # OversightVarianceBench
 
-[![CI](https://github.com/SyedKamranT/OversightVarianceBench/actions/workflows/ci.yml/badge.svg)](https://github.com/SyedKamranT/OversightVarianceBench/actions/workflows/ci.yml) · [Paper](paper/main.tex) · [Alignment Forum post](paper/alignment_forum_post.md) · [SPAR statement](paper/spar_statement.md)
+[![CI](https://github.com/SyedKamranT/OversightVarianceBench/actions/workflows/ci.yml/badge.svg)](https://github.com/SyedKamranT/OversightVarianceBench/actions/workflows/ci.yml) · [Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Alignment Forum post](paper/alignment_forum_post.md) · [SPAR statement](paper/spar_statement.md)
 
 **Can a long-context reviewer identify a defect and cite the lines that establish it?** We audited eight synthetic research records at four context sizes, with three repeats per record. At 2M tokens, a single full-context review identified the correct defect class in 17 of 18 positive runs but localized a supporting citation in only 9. Three specialist reviews followed by a consensus judge localized 13 of 18. No candidate reproduced the complete evidence chain under the strict rule.
 

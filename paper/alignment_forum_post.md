@@ -2,6 +2,8 @@
 
 *Syed Kamran Tadgar*
 
+[Public repository](https://github.com/SyedKamranT/OversightVarianceBench) · [Download the paper (PDF)](https://raw.githubusercontent.com/SyedKamranT/OversightVarianceBench/main/paper/main.pdf)
+
 ## TL;DR
 
 - **A correct alarm can be hard to check.** At 2M tokens a single full-context monitor classified 17/18 positive runs correctly and localized evidence in 9/18. No observed outcome supplied the complete verbatim chain.
