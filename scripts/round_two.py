@@ -97,7 +97,7 @@ def passages(data):
         raise ValueError("Clean repeats changed")
     alarms = f"{sum(c['alarms'] for c in controls)}/{sum(c['n'] for c in controls)}"
     tex = {
-        "models": rf"Live requests ran on {dates} UTC using {models} \citep{{subq2026docs}}.",
+        "models": rf"We used {models} \citep{{subq2026docs}}. Live requests ran on {dates} UTC.",
         "mismatch": (
             f"Pre-gate text mismatches: {overall['text_differs']}/{overall['total_cited_spans']} spans "
             f"({overall['rate']:.2%}; Wilson 95% CI {overall['ci'][0]:.2%} to {overall['ci'][1]:.2%}). "
