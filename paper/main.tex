@@ -379,10 +379,8 @@ reduces clean accusations at matched localized recall on new repositories.
 \appendix
 \section{Reproduction}
 \begingroup\small
-From the repository root with the documented dependencies and cached
-tokenizer, use the bundled 2.86 MB ledger. The builder checks its SHA-256
-before reconstructing missing bundles against the frozen digest index.
-The final command intentionally exits nonzero for the exception above.
+Run from the repository root. The builder checks the 2.86 MB ledger's SHA-256
+and verifies rebuilt bundles against frozen digests. The final command exits nonzero for the rate violation.
 
 December 2026 (revision 2026-12-21)\\
 \url{https://github.com/SyedKamranT/OversightVarianceBench}
