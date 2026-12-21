@@ -284,6 +284,13 @@ def test_manuscript_mutations(data):
         (0, "25 negatives", "13 negatives"),
         (0, "2026-12-19", "2026-12-20"),
         (0, "47/193", "47/191"),
+        (0, "12/90", "19/90"),
+        (0, "71.4", "71.5"),
+        (0, "4 runs with matches", "3 runs with matches"),
+        (0, "Source beats the in-sample", "Source trails the in-sample"),
+        (1, "53 met both thresholds", "54 met both thresholds"),
+        (1, "wrong-class candidates", "correct-class candidates"),
+        (1, "each scorer has higher", "each scorer has lower"),
         (0, "no clear difference", "a clear difference"),
         (1, "truncation (144)", "truncation (145)"),
         (1, "Single exceeds Retrieval", "Retrieval exceeds Single"),
@@ -309,3 +316,10 @@ def test_manuscript_mutations(data):
             checker["check_markdown"](md + "\n[local](../README.md)")
     with pytest.raises(ValueError, match="citation key"):
         checker["check_links"](tex.replace("guo2017calibration", "missing"), post)
+    for part in (0, 1):
+        halves = tex.split(r"\appendix")
+        halves[part] = halves[part].replace("revision 2026-12-21", "revision 2026-12-20")
+        with pytest.raises(ValueError, match="Release metadata"):
+            checker["check_links"](r"\appendix".join(halves), post)
+    with pytest.raises(ValueError, match="Abstract length"):
+        checker["abstract_words"](tex.replace(r"\end{abstract}", " word" * 221 + r"\end{abstract}"))

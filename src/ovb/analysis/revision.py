@@ -346,12 +346,91 @@ def weighted_auc(scores, labels, weights):
     return np.divide(wins, denom, out=np.full(len(weights), np.nan), where=denom > 0)
 
 
-def auc_summary(results):
+PUBLISHED_ROC = {
+    ("pooled", TARGETS[0]): "0.8550 0.9812 0.3743 0.7978 0.1251 0.5633",
+    ("pooled", TARGETS[1]): "0.4757 0.7688 0.4590 0.6819 -0.1705 0.2796",
+    ("full", TARGETS[0]): "0.8363 1.0000 0.4660 0.8672 0.0851 0.5094",
+    ("full", TARGETS[1]): "0.5413 0.7712 0.4624 0.7584 -0.1199 0.2431",
+}
+CONSTANT_BRIER = {
+    ("pooled", TARGETS[0]): "0.1015",
+    ("pooled", TARGETS[1]): "0.2335",
+    ("full", TARGETS[0]): "0.0792",
+    ("full", TARGETS[1]): "0.2176",
+}
+
+
+def check_roc(cells):
+    observed = {}
+    for cell in cells:
+        key = cell["pool"], cell["target"]
+        observed[key] = " ".join(
+            f"{x:.4f}" for scorer in ("source", "snap", "delta") for x in cell[scorer]["ci"]
+        )
+        if observed[key] != PUBLISHED_ROC.get(key):
+            raise AssertionError(
+                f"ROC mismatch {key}: expected {PUBLISHED_ROC.get(key)}, got {observed[key]}"
+            )
+    if len(cells) != len(PUBLISHED_ROC) or observed != PUBLISHED_ROC:
+        raise AssertionError("Incomplete published ROC reproduction")
+
+
+def brier_wording(ci):
+    lo, hi = ci
+    if lo > 0:
+        return "beats the in-sample constant base-rate Brier baseline"
+    if hi < 0:
+        return "has higher Brier error than the in-sample constant base-rate baseline"
+    return "is not distinguishable from the in-sample constant base-rate Brier baseline"
+
+
+def brier_cell(scope, target, y, source, snap, weights):
+    """Row zero is the observed pool. Refit the constant to each resampled pool."""
+    n = weights.sum(axis=1)
+    positives = weights @ y.astype(int)
+    valid = (positives > 0) & (positives < n)
+    if not valid[0] or not valid[1:].any():
+        raise ValueError(f"No two-label Brier comparison: {scope}/{target}")
+    p = positives[valid] / n[valid]
+    constant = p * (1 - p)
+    if f"{constant[0]:.4f}" != CONSTANT_BRIER[scope, target]:
+        raise AssertionError(f"Constant Brier mismatch {scope}/{target}: {constant[0]}")
+
+    def loss(scores):
+        return (weights[valid] @ np.square(scores - y)) / n[valid]
+
+    def estimate(values):
+        return dict(value=float(values[0]), ci=np.quantile(values[1:], [0.025, 0.975]).tolist())
+
+    a, b = loss(source), loss(snap)
+    return dict(
+        pool=scope,
+        target=target,
+        n=len(y),
+        positives=int(positives[0]),
+        valid=int(valid[1:].sum()),
+        draws=len(valid) - 1,
+        constant=float(constant[0]),
+        source=float(a[0]),
+        snap=float(b[0]),
+        constant_source=estimate(constant - a),
+        constant_snap=estimate(constant - b),
+        snap_source=estimate(b - a),
+    )
+
+
+def calibration_audit(results):
     # Include studies with zero candidates when drawing study IDs. Same draw for both scores.
     ids = sorted({r["study"] for r in results.values()})
     draws = np.random.default_rng(BOOTSTRAP_SEED).integers(len(ids), size=(BOOTSTRAP_DRAWS, len(ids)))
+    # Hash row-major unsigned bytes so the draw identity is independent of platform word size.
+    if ids != list(range(8)) or hashlib.sha256(draws.astype("uint8").tobytes()).hexdigest() != (
+        "3091b9fe5a750de895d996ed43f727c4d902316d07c4739a84330b3151ddb2c1"
+    ):
+        raise AssertionError("Study order or bootstrap draws changed")
     counts = np.array([[1] * len(ids), *[np.bincount(d, minlength=len(ids)) for d in draws]])
     output = []
+    inputs = []
     for scope, names in (("pooled", SOURCES), ("full", ("single", "consensus"))):
         points = []
         for (bid, repeat, name), r in sorted(results.items()):
@@ -363,9 +442,11 @@ def auc_summary(results):
             ):
                 points.append((ids.index(r["study"]), c["probability"], p, g))
         weights = counts[:, [v[0] for v in points]]
+        source, snap = (np.array([p[i] for p in points]) for i in (1, 2))
         for target in TARGETS:
             y = np.array([p[3][target] for p in points], dtype=bool)
-            a, b = [weighted_auc([p[i] for p in points], y, weights) for i in (1, 2)]
+            inputs.append((scope, target, y, source, snap, weights))
+            a, b = [weighted_auc(scores, y, weights) for scores in (source, snap)]
             valid = np.isfinite(a[1:]) & np.isfinite(b[1:])
 
             def estimate(x):
@@ -384,7 +465,13 @@ def auc_summary(results):
                     delta=estimate(a - b),
                 )
             )
-    return output
+    # Gate the entire second analysis on all 24 endpoints, not just the current cell.
+    check_roc(output)
+    brier = [brier_cell(*args) for args in inputs]
+    for roc, risk in zip(output, brier, strict=True):
+        if roc["valid"] != risk["valid"]:
+            raise AssertionError("AUC and Brier draw exclusions differ")
+    return output, brier
 
 
 def coverage(rows):
@@ -401,7 +488,7 @@ def coverage(rows):
     )
 
 
-def summarize_revision(rows, results, links, errors, replay):
+def summarize_revision(rows, results, links, errors, replay, auc):
     retrieval = [r for r in results.values() if r["strategy"] == "retrieval"]
     repeats = {
         label: repeat_errors([r for r in retrieval if label in ("all", r["category"])])
@@ -433,7 +520,7 @@ def summarize_revision(rows, results, links, errors, replay):
         residual_sample=sample(errors),
         visible_recall=visible_recall(links, results),
         paired_links=paired_links(links),
-        auc=auc_summary(results),
+        auc=auc,
         retrieval_repeats=repeats,
     )
 

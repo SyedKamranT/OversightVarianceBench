@@ -26,7 +26,7 @@ Tier 2 requires the correct class and at least one localized citation. Entries a
 
 ## Candidate calibration
 
-Source is `subq-savant-1.4`'s candidate probability. Both scorers are evaluated on the same pre-filter candidates. The 218-candidate pool includes Retrieval. The full-context subset comprises Single and Consensus only.
+Source is `subq-savant-1.4`'s candidate probability. Live requests ran on 2026-12-19 UTC. The [model documentation](https://docs.subq.ai/using-the-api/models/) listed Savant 1.4 as **preview** on 2026-12-21. Both scorers are evaluated on the same pre-filter candidates. The 218-candidate pool includes Retrieval. The full-context subset comprises Single and Consensus only.
 
 | Target | Pool | Source ROC-AUC | Snap ROC-AUC | Source ECE | Snap ECE |
 |---|---|---:|---:|---:|---:|

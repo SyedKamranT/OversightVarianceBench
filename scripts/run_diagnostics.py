@@ -1,4 +1,4 @@
-"""Replay retrieval, audit every span and estimate link recall and paired ROC intervals offline."""
+"""Offline replay, span-level T2 partition, specialist joins and shared-draw ROC/Brier audit."""
 
 from pathlib import Path
 import sys

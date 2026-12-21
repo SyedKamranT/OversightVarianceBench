@@ -27,3 +27,6 @@ ovb = ["records-3.sha256.json"]
 pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "--basetemp=.pytest_tmp"
+
+[tool.ruff]
+line-length = 105

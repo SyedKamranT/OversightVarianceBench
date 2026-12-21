@@ -4,10 +4,11 @@ import json
 from pathlib import Path
 
 from ..prompts import FOCUS, ROLES
-from .forensics import analyze
+from .forensics import SUPPORT_STEPS, analyze
+from .localization import EDITS, OUTCOMES
 from .records import priority_rows
-from .revision import revision_section
-from .tables import SCALES, table
+from .revision import brier_wording, revision_section
+from .tables import SCALES, panels, table
 
 VARIANTS = ("trimmed seeds", "rescoring", "export", "journal", "shard paths", "inverted score")
 
@@ -407,7 +408,115 @@ def case_section(d):
     )
 
 
+def audit_tables(audit, folder):
+    losses, contrasts = [], []
+    for cell in audit["brier"]:
+        label = [cell["pool"], "Class" if cell["target"] == "defect_true" else "T2"]
+        losses.append(
+            [*label, cell["positives"], cell["n"], cell["constant"], cell["source"], cell["snap"]]
+        )
+        for key, caption in (
+            ("constant_source", "Constant - Source"),
+            ("constant_snap", "Constant - Snap"),
+            ("snap_source", "Snap - Source"),
+        ):
+            estimate = cell[key]
+            contrasts.append(
+                [*label, caption, estimate["value"], *estimate["ci"], f"{cell['valid']}/{cell['draws']}"]
+            )
+    brier = panels(
+        folder,
+        "table_brier_baseline",
+        [
+            (
+                ["Pool", "Target", "Brier contrast", "Delta", "95% low", "95% high", "Valid draws"],
+                contrasts,
+            ),
+            (["Pool", "Target", "Positive", "N", "Constant", "Source", "Snap"], losses),
+        ],
+    )
+
+    def counts(keys):
+        return [[row["strategy"].title(), row["scale"], *[row[k] for k in keys]] for row in audit["t2"]]
+
+    failures = panels(
+        folder,
+        "table_t2_failures",
+        [
+            (
+                [
+                    "Strategy",
+                    "Scale",
+                    "N",
+                    "T2 hit",
+                    "Class miss",
+                    "No anchor",
+                    "Invalid bounds",
+                    "Different range",
+                    "Altered/partial",
+                    "Unclassified",
+                ],
+                counts(("n", *OUTCOMES)),
+            ),
+            (
+                ["Strategy", "Scale", "Altered/partial", *[k.title() for k in EDITS]],
+                counts(("altered_or_partial", *EDITS)),
+            ),
+        ],
+    )
+    return brier, failures
+
+
+def print_audit(data, tables):
+    audit = data["audit"]
+    print("Shared whole-study draws: seed 213, 2000 x 8. All 24 ROC endpoints matched.")
+    for cell in data["revision"]["auc"]:
+        print(
+            cell["pool"],
+            cell["target"],
+            *[
+                f"{key} [{cell[key]['ci'][0]:.4f}, {cell[key]['ci'][1]:.4f}]"
+                for key in ("source", "snap", "delta")
+            ],
+        )
+    print(tables[0])
+    for cell in audit["brier"]:
+        for score in ("source", "snap"):
+            wording = brier_wording(cell["constant_" + score]["ci"])
+            print(f"{cell['pool']} / {cell['target']}: {score.title()} {wording}")
+    print(tables[1])
+    total = sum(row["n"] for row in audit["t2"] if row["scale"] == "pooled")
+    print(f"All {total} run-level T2 flags agree with span derivation.")
+    judge = audit["judge"]
+    print(
+        f"Judge candidates: {judge['n']}; correct-class positives {judge['correct']}, "
+        f"clean controls {judge['clean']}, wrong-class positives {judge['wrong']}."
+    )
+    print("At least two distinct specialist roles per predicate, joined on bundle and repeat:")
+    for key, predicate in zip(
+        SUPPORT_STEPS,
+        (
+            "same class, any location",
+            "same primary path, any class or range (independent of the class test)",
+            "same class, primary path, start and end",
+            "exact key plus valid bounds and literal source equality for the specialist primary",
+            "previous test plus valid bounds and literal source equality for all its related spans",
+        ),
+        strict=True,
+    ):
+        print(f"{judge[key]:2} {key}: {predicate}")
+    print(
+        f"Class and file thresholds intersect at {judge['class_and_file']}; "
+        f"file without class: {judge['file_without_class']}; "
+        f"two roles each matching both on one candidate: {judge['joint_support']}."
+    )
+
+
 def write_report(data, out):
+    # Keep the published diagnostic reports byte-identical. The audit has standalone tables.
+    data = data.copy()
+    audit = data.pop("audit")
+    tables = audit_tables(audit, out / "tables")
     sections = [
         "# Forensic diagnostics · live records-3 priority",
         "Post-hoc analysis of the frozen [priority ledger](../results/records-3-priority/raw_runs.jsonl). "
@@ -431,9 +540,10 @@ def write_report(data, out):
         encoding="utf8",
         newline="\n",
     )
+    return tables
 
 
-def write_diagnostics(rows, out=Path("paper_artifacts")):
+def write_diagnostics(rows, out=Path("paper_artifacts"), *, verbose=False):
     data, truth = analyze(rows)
     path = Path("data/ground_truth.json")
     content = json.dumps(truth, indent=2, sort_keys=True, allow_nan=False) + "\n"
@@ -443,10 +553,11 @@ def write_diagnostics(rows, out=Path("paper_artifacts")):
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf8", newline="\n")
-    write_report(data, out)
+    tables = write_report(data, out)
+    if verbose:
+        print_audit(data, tables)
     return data
 
 
 def main():
-    write_diagnostics(priority_rows())
-    print("Wrote paper_artifacts/DIAGNOSTICS.md and diagnostics.json")
+    write_diagnostics(priority_rows(), verbose=True)

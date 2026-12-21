@@ -84,7 +84,8 @@ def test_raw_pass_matches(rows):
                 hits = witnesses(c, reviews, core(studies[bid]))
                 counts.update(name for name, n in hits.items() if n >= 2)
     assert (pairs["n"], pairs["artifact"], pairs["exact_key"]) == (93, 45, 25)
-    assert [counts[k] for k in ("exact_key", "exact_primary_text", "all_text")] == [35, 5, 0]
+    predicates = ("same_class", "artifact", "exact_key", "exact_primary_text", "all_text")
+    assert [counts[k] for k in predicates] == [66, 54, 35, 5, 0]
     assert summarize_specialists(rows)["metrics"]["all"] == dict(n=69, misses=32, clear=31, flag=1)
 
 
@@ -139,6 +140,7 @@ def test_booktabs():
     validate = run_path("scripts/check_tables.py")["validate"]
     assert tex("rag_snap & 10%") == r"rag\_snap \& 10\%"
     fragments = list((PAPER / "tables").glob("*.tex"))
-    assert len(fragments) == 23
+    assert len(fragments) == 25
+    assert {"table_brier_baseline.tex", "table_t2_failures.tex"} <= {f.name for f in fragments}
     for f in fragments:
         validate(f)

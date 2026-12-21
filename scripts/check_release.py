@@ -20,6 +20,11 @@ NEW_TABLES = {
     "table_retrieval_repeats.tex",
     "table_clean_ranks.tex",
 }
+# Separate checks for standalone diagnostics; preserve both published digests above.
+AUDIT_TABLES = {
+    "table_brier_baseline.tex": "9ae587a83fb9eaf83a0eac6795fe4a87b1cb7325bb709d6997d3785a547c2445",
+    "table_t2_failures.tex": "c586884898dcef01e9b58667ea053b831343cdba51eb4509b62f6a44b2786550",
+}
 SECRET = re.compile(
     rb"sk-[a-z0-9_-]{16,}|(?:gh[pousr]_|github_pat_|xox[baprs]-)[a-z0-9_-]{18,}|"
     rb"(?:AKIA|ASIA)[A-Z0-9]{16}|-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----|"
@@ -82,6 +87,10 @@ def integrity():
     ]
     for pattern in ("*.md", "*.json", "figures/fig*.pdf", "figures/fig*.png", "tables/*.tex"):
         files.extend(art.glob(pattern))
+    for name, expected in AUDIT_TABLES.items():
+        path = art / "tables" / name
+        require(path.is_file() and sha(path) == expected, f"Audit table missing or changed: {name}")
+        files.remove(path)
     require(NEW_TABLES <= {p.name for p in files}, "Missing revision output")
     additions = [p for p in files if p.name in NEW_TABLES | {"diagnostics.json", "DIAGNOSTICS.md"}]
     revision = hashlib.sha256()

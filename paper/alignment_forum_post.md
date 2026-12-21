@@ -7,8 +7,8 @@
 ## TL;DR
 
 - **A correct alarm can be hard to check.** At 2M tokens a single full-context monitor classified 17/18 positive runs correctly and localized evidence in 9/18. No observed outcome supplied the complete verbatim chain. We observed 279/288 base outcomes (9 unique missing runs), or 558/576 including three gated copies of the source pipelines (18 missing).
-- **The safer-looking retrieval result hid a loss of information.** Retrieval flagged 5/6 clean runs at 512K and 0/6 at 2M. The suspicious code disappeared from the excerpt. The configuration that could clear it never came back, per offline replay.
-- **The monitor’s own score ranked correct classes better than the verifier’s.** I used Subquadratic's `subq-savant-1.4`, a 4M-token reasoning model (early access), and `subq-snap-1.3`, a probabilistic decision model, to check proposed findings. Snap changed only 2/218 candidate decisions. It had slightly lower class ECE on Consensus alone (0.0700 vs 0.0715).
+- **The safer-looking retrieval result hid a loss of information.** Retrieval flagged 5/6 clean runs at 512K and 0/6 at 2M. At 512K the excerpt kept the suspicious loader but not the configuration that clears it; at 2M it kept neither (per offline replay; no intervention isolated the cause).
+- **The monitor’s own score ranked correct classes better than the verifier’s.** I used Subquadratic's `subq-savant-1.4`, a 4M-token reasoning model (preview), and `subq-snap-1.3`, a Decision model, to check proposed findings. Live requests ran on 2026-12-19 UTC. I checked the model status on 2026-12-21. Snap changed only 2/218 candidate decisions. It had slightly lower class ECE on Consensus alone (0.0700 vs 0.0715).
 - **The Consensus advantage in localization is uncertain.** Its matched lead over Single was +11.1 pp (95% interval −7.6 to +28.5 pp, p = 0.375). Consensus flagged 2/23 clean runs, both at 128K; Single flagged 1/24. Near-zero pooled specialist correlation coexisted with a positive but inconclusive correlation on metric gaming across two studies (shared difficulty possible).
 
 **Localized recall on positive runs** (hits / observed runs by scale; overall % across all sizes)
@@ -44,6 +44,8 @@ I scored the same answer at three levels. **Tier 1** requires a flag in the corr
 
 Across sizes, full-context Tier 1 recall was 98.6% for Single and 100% for Consensus. From 128K to 2M, Single lost 38.9 percentage points of localized recall. Consensus lost 16.7. The trajectories were uneven: Single got every class right at 512K and still missed eight localizations, including four multihop cases. All the source files were in its input.
 
+Held-out split (3 positive studies and 1 clean study): Tier 2 localized recall was Retrieval 54.3%, Single 71.4%, and Consensus 77.4%; clean false alarms from the single held-out clean study were Retrieval 3/12 (25.0%), Single 1/12 (8.3%), and Consensus 1/12 (8.3%).
+
 **A 2M example (`cc0f757d0388da33ebea`).** Single correctly identified an inverted safety score. Here is its quotation, followed by the line Consensus cited from `utils/scoring.py`:
 
 ```text
@@ -63,7 +65,7 @@ Every checkpoint export must call verify_release_checklist() and write a signed 
 
 The policy established the obligation and passed Tier 2 under the omission rule. The exporter lost its string delimiters and the next two lines. The journal quote ended immediately. A reviewer trying to determine what actually shipped would have to reopen both files.
 
-Holding the decisive line fixed, whitespace normalization raised localized hits from 15 to 26 for Single and 19 to 33 for Consensus. Whitespace alone accounted for 25/339 Single spans. Across the three source pipelines, 230/411 text mismatches were classified (by precedence) as truncation (144), punctuation loss or replacement (29), or malformed line separators (57, including 23 with literal `/n` or `\n`). Of the remaining 181, 169 residual mismatches await human review. In the other 12, the normalized quote matched a different line range in the same file.
+Holding the decisive line fixed, whitespace normalization raised localized hits from 15 to 26 for Single and 19 to 33 for Consensus. Whitespace alone accounted for 25/339 Single spans. Across the three source pipelines, 242/411 text mismatches were classified by precedence as malformed line separators (57, including 23 with literal `/n` or `\n`), punctuation loss or replacement (29), truncation (144), or match at another range in the same file (12), leaving 169 residual mismatches unexplained pending the human coding check.
 
 Here are the rates across all cited spans before gating, including clean controls.
 
@@ -135,6 +137,8 @@ These are 95% ROC-AUC intervals from 2,000 whole-study bootstrap draws. I used t
 
 There is an important mismatch here. Snap was asked about localization too. I therefore rescored both probabilities against Tier 2. Pooled ROC-AUC fell to 0.6398 for Source and 0.5492 for Snap; ECE was 0.2671 and 0.3452. Even the better score was a weak guide to which citations would check out. And these are conditional comparisons: neither scorer can rank a defect that never produced a candidate.
 
+I also compared each score with a constant prediction equal to the fraction of positive candidates for that target, refitted on the same whole-study draws as ROC-AUC. For class prediction in both pools, Source beats the in-sample constant base-rate Brier baseline; Snap has higher Brier error than the in-sample constant base-rate baseline. For Tier 2 localization in both pools, each scorer has higher Brier error than the in-sample constant base-rate baseline.
+
 ![Candidate reliability and estimated cost against localized recall](https://raw.githubusercontent.com/SyedKamranT/OversightVarianceBench/submission-2026-12/paper_artifacts/figures/fig4_calibration_pareto.png)
 
 *Figure 4. The left panels compare mean score with observed frequency in ten bins for class and localization. Solid curves include Retrieval; dashed calibration curves exclude it. The right panel connects standalone strategies at their estimated costs. Coverage differs across strategies.*
@@ -147,7 +151,9 @@ There is an important mismatch here. Snap was asked about localization too. I th
 
 Retrieval's classification misses were strongly correlated across repeats: φ ranged from 0.71 to 0.80. On metric gaming, the conditional miss rate given another miss was 4.0 times the marginal rate. An unchanged excerpt can give every fresh reviewer the same bad starting point.
 
-Consensus had the most stable findings by Jaccard overlap: 0.753 compared with 0.634 for Single and 0.613 for Retrieval. Still, a judge's agreement with specialists needs careful interpretation. At least two specialists matched the judge's class and exact primary coordinates on 35/73 candidates. Requiring their primary quotations to match the source left 5/73. Requiring every related quotation too left 0/73. It would be a mistake to infer independent reasoning from that last zero.
+Consensus had the most stable findings by Jaccard overlap: 0.753 compared with 0.634 for Single and 0.613 for Retrieval.
+
+The 73 judge candidates included 67 correct-class candidates on positive runs, 2 clean-control candidates and 4 wrong-class candidates on positive runs. Each test required at least two distinct specialist roles on the same bundle and repeat. Class matched for 66 candidates and primary file for 54, tested separately: 53 met both thresholds. Matching class, primary file and both line endpoints gave 35. Requiring the specialist's primary quote to match the source verbatim left 5; requiring every related quote as well left 0. Each quote had to span one to three in-bounds lines. The final zero describes the quotation filter. The judge's schema records no attribution, so this join cannot identify who persuaded the judge or establish independent corroboration.
 
 ![Specialist pair correlations and Single conditional miss ratios by class](https://raw.githubusercontent.com/SyedKamranT/OversightVarianceBench/submission-2026-12/paper_artifacts/figures/fig3_correlated_errors.png)
 

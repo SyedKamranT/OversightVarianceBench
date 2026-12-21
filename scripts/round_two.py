@@ -72,9 +72,9 @@ def passages(data):
     a, b = rev["run_dates"]
     dates = a if a == b else a + " to " + b
     savant, snap = rev["models"]
-    models = rf"\texttt{{{savant}}} (early access) and \texttt{{{snap}}}"
-    description = f"Subquadratic's `{savant}`, a 4M-token reasoning model (early access)"
-    verifier = f"`{snap}`, a probabilistic decision model"
+    models = rf"\texttt{{{savant}}} (preview) and \texttt{{{snap}}}"
+    description = f"Subquadratic's `{savant}`, a 4M-token reasoning model (preview)"
+    verifier = f"`{snap}`, a Decision model"
     auc = sorted(rev["auc"], key=lambda r: (r["target"], r["pool"] == "full"))
     valid = {r["valid"] for r in auc}
     if len(valid) != 1:
@@ -97,14 +97,15 @@ def passages(data):
         raise ValueError("Clean repeats changed")
     alarms = f"{sum(c['alarms'] for c in controls)}/{sum(c['n'] for c in controls)}"
     tex = {
-        "models": rf"We used {models} \citep{{subq2026docs}}. The first and last requests were on {dates} UTC.",
+        "models": rf"Live requests ran on {dates} UTC using {models} \citep{{subq2026docs}}.",
         "mismatch": (
             f"Pre-gate text mismatches: {overall['text_differs']}/{overall['total_cited_spans']} spans "
             f"({overall['rate']:.2%}; Wilson 95% CI {overall['ci'][0]:.2%} to {overall['ci'][1]:.2%}). "
             + mismatch
         ).replace("%", r"\%"),
         "scope": (
-            f"The request window for {models} was {dates} UTC. Model revisions may change these estimates. "
+            rf"The documentation listed \texttt{{{savant}}} as preview on 2026-12-21. "
+            f"Live requests ran on {dates} UTC. Model revisions may change these estimates. "
             f"Excluding single-label draws left {valid.pop()}/{n_draws} valid ROC draws per target and pool. "
             "With eight resampling units, these intervals are descriptive."
         ),
@@ -123,7 +124,14 @@ def passages(data):
         "comparisons": " ".join(p["verdict"] + "." for p in pairs),
     }
     forum = {
-        "models": f"I used {description}, and `{snap}`, a probabilistic decision model, to check proposed findings.",
+        "models": (
+            f"I used {description}, and {verifier}, to check proposed findings. "
+            f"Live requests ran on {dates} UTC. I checked the model status on 2026-12-21."
+        ),
+        "retrieval": (
+            "At 512K the excerpt kept the suspicious loader but not the configuration that clears it; "
+            "at 2M it kept neither (per offline replay; no intervention isolated the cause)."
+        ),
         "rates": "\n".join(
             [
                 "| Scale | Text mismatches / cited spans | Rate [Wilson 95% CI] |",

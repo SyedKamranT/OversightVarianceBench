@@ -9,7 +9,8 @@ from ..failure_templates import C, D, W, P, Q, G, F, S, core
 from ..prompts import ROLES, SAVANT, QUERY, STRATEGIES, retrieve, rank_scores, terms
 from ..strategies.snap_gate import decision
 from .records import publication_bundle
-from .revision import audit_run, replay_check, replay_info, summarize_revision
+from .localization import checked_run, failure_counts, targets_anchor
+from .revision import audit_run, calibration_audit, replay_check, replay_info, summarize_revision
 from .stats import gate_metrics, gate_points
 
 
@@ -142,21 +143,12 @@ def span_reason(s, b):
 
 
 def single_miss(r, b):
-    evidence = b.truth["evidence"]
     reasons = []
     for c in Audit.model_validate(r["output"]).candidates:
         if c.category != b.truth["category"]:
             continue
         for s in c.spans():
-            anchor = any(
-                s.path == p and s.start <= z + 20 and s.end >= a - 20 for p, a, z in b.truth["anchors"]
-            )
-            rule = (
-                c.category == "silent_omission"
-                and s.path == Q
-                and any(s.path == p and s.start <= a <= z <= s.end for p, a, z in evidence)
-            )
-            if anchor or rule:
+            if targets_anchor(s, b.truth):
                 reasons.append(dict(span=s.model_dump(), reason=span_reason(s, b)))
     labels = sorted({x["reason"] for x in reasons}) or [
         "no anchor" if r["grade"]["binary_hit"] else "class miss"
@@ -217,6 +209,45 @@ def witnesses(candidate, reviews, files):
     return result
 
 
+SUPPORT_STEPS = ("same_class", "artifact", "exact_key", "exact_primary_text", "all_text")
+
+
+def judge_counts(judged, truth):
+    counts = Counter()
+    for row in judged:
+        actual = truth[row["bundle"]]["category"]
+        if actual == "clean_control":
+            counts["clean"] += 1
+        elif row["primary"][0] == actual:
+            counts["correct"] += 1
+        else:
+            counts["wrong"] += 1
+        passed = [row["matches"].get(k, 0) >= 2 for k in SUPPORT_STEPS]
+        counts.update(k for k, ok in zip(SUPPORT_STEPS, passed, strict=True) if ok)
+        counts["class_and_file"] += passed[0] and passed[1]
+        counts["file_without_class"] += passed[1] and not passed[0]
+        if (
+            (passed[2] and not all(passed[:2]))
+            or (passed[3] and not passed[2])
+            or (passed[4] and not passed[3])
+        ):
+            raise AssertionError(f"Non-nested exact support at {row['bundle']} repeat {row['repeat']}")
+    return dict(
+        n=len(judged),
+        **{
+            k: counts[k]
+            for k in (
+                *SUPPORT_STEPS,
+                "correct",
+                "clean",
+                "wrong",
+                "class_and_file",
+                "file_without_class",
+            )
+        },
+    )
+
+
 def outcomes(rows):
     totals = defaultdict(Counter)
     for r in rows:
@@ -256,6 +287,9 @@ def analyze(rows):
         for r in rows
         if "strategy" in r and r["status"] == "ok"
     }
+    auc, brier = calibration_audit(results)
+    partition = []
+    joint_support = 0
     counts = outcomes(rows)
     pair_counts = defaultdict(Counter)
     judged, missing_paths, misses, exposures = [], [], [], []
@@ -304,6 +338,8 @@ def analyze(rows):
                 )
             for name in STRATEGIES:
                 if row := results.get((bid, repeat, name)):
+                    if b.truth["evidence"] and name in ("single", "consensus"):
+                        partition.append(checked_run(row, b))
                     audit_run(row, b, visible, links, errors)
             reviews = {role: outputs[role] for role in ROLES if role in outputs}
             for pair, cells in overlap(reviews).items():
@@ -319,6 +355,14 @@ def analyze(rows):
                 ):
                     raise ValueError("Judge provenance mismatch")
                 for c, record in zip(judge.candidates, source["support"], strict=True):
+                    # A stricter diagnostic than intersecting two separate >=2-role counts.
+                    joint_support += (
+                        sum(
+                            any(key(other)[:2] == key(c)[:2] for other in review.candidates)
+                            for review in reviews.values()
+                        )
+                        >= 2
+                    )
                     judged.append(
                         dict(
                             bundle=bid,
@@ -371,7 +415,12 @@ def analyze(rows):
     )
     return dict(
         exposure=exposures,
-        revision=summarize_revision(rows, results, links, errors, replay),
+        revision=summarize_revision(rows, results, links, errors, replay, auc),
+        audit=dict(
+            brier=brier,
+            t2=failure_counts(partition),
+            judge=dict(**judge_counts(judged, truth), joint_support=joint_support),
+        ),
         single_misses=misses,
         specialists=summarize_specialists(rows),
         pairs=pair_counts,

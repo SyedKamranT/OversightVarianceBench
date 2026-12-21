@@ -12,14 +12,15 @@ from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_release import NEW_TABLES
+from check_release import AUDIT_TABLES, NEW_TABLES
 from check_spar import check_budget, decision
 from round_two import passages, BLOB, RAW, REPO, pin_links
 from ovb.analysis.diagnostics import rank, write_report
-from ovb.analysis.forensics import analyze
+from ovb.analysis.forensics import analyze, judge_counts
+from ovb.analysis.localization import EDITS, OUTCOMES
 from ovb.analysis.records import priority_rows
 from ovb.analysis.residual import NAME, labels_and_content, read_labels
-from ovb.analysis.revision import TYPES
+from ovb.analysis.revision import TYPES, brier_wording, calibration_audit
 from ovb.analysis.tables import SCALES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,11 @@ PAPER = ROOT / "paper"
 ART = ROOT / "paper_artifacts"
 RUN = ROOT / "results/records-3-priority"
 FILES = ("main.tex", "alignment_forum_post.md", "spar_statement.md")
+TITLE = (
+    "Detection Without Proof: Citation Reliability and Calibration of a Long-Context AI Monitor "
+    "(An Exploratory Study)"
+)
+MODELS_URL = "https://docs.subq.ai/using-the-api/models/"
 BANNED = re.compile(r"TODO|TBD|MOCK|simulated|(?<!\d)0\.84", re.I)
 
 
@@ -49,14 +55,61 @@ def check_markdown(text):
     return urls
 
 
+def check_language():
+    # Match text sources only, including untracked drafts. Keep the patterns out of their own matches.
+    stale = re.compile(
+        r"early\s+access|correlated\s+blind\s+spots|probabilistic\s+decision\s+model|"
+        r"zero\s+calibrated\s+signal|irrefutabl[e]",
+        re.I,
+    )
+    hits = []
+    for path in [ROOT / "README.md", *PAPER.rglob("*"), *(ROOT / "scripts").rglob("*")]:
+        if not path.is_file() or "__pycache__" in path.parts:
+            continue
+        raw = path.read_bytes()
+        if b"\0" not in raw and stale.search(raw.decode("utf8")):
+            hits.append(path.relative_to(ROOT))
+    require(not hits, f"Stale wording in {hits}")
+    readme = (ROOT / "README.md").read_text(encoding="utf8")
+    require(
+        "Live requests ran on 2026-12-19 UTC." in readme
+        and f"({MODELS_URL}) listed Savant 1.4 as **preview** on 2026-12-21." in readme,
+        "README model status",
+    )
+
+
+def abstract_words(tex):
+    blocks = re.findall(r"\\begin{abstract}(.*?)\\end{abstract}", tex, re.S)
+    require(len(blocks) == 1, "Missing or duplicate abstract")
+    abstract = " ".join(blocks[0].split())
+    count = len(abstract.split())
+    require(0 < count <= 220, f"Abstract length: {count}")
+    first = abstract.split(". ", 1)[0]
+    require(
+        "full-context monitors" in first and "across all three source pipelines" in first,
+        "Abstract population scope",
+    )
+    for phrase in (
+        "non-monotonically",
+        "two excerpts repeated three times each",
+        "In offline replay",
+        "No intervention isolated the cause.",
+    ):
+        require(phrase in abstract, "Abstract scope: " + phrase)
+    return count
+
+
 def check_links(tex, post):
     # Follow the actual search paths instead of accepting a basename found elsewhere.
     require(r"\def\input@path{{../}}" in tex, "Missing parent directory for paper/ builds")
     paths = re.search(r"\\graphicspath\{((?:\{[^}]*\})+)\}", tex)
     require(paths, "Missing graphicspath")
     graphics = re.findall(r"\{([^}]*)\}", paths[1])
+    # The zero-only T3 table remains in the frozen archive, summarized in Appendix B.
+    tables = ART / "tables"
+    published = set(tables.glob("*.tex")) - {tables / "paired.tex"}
     for command, dirs, expected, count in (
-        ("input", ["", "../"], set((ART / "tables").glob("*.tex")), 23),
+        ("input", ["", "../"], published, 24),
         ("includegraphics", graphics, set((ART / "figures").glob("*.pdf")), 4),
     ):
         require(len(expected) == count, f"Expected {count} {command} targets")
@@ -84,7 +137,7 @@ def check_links(tex, post):
         "guo2017calibration": "1706.04599",
         "bowman2022oversight": "2211.03540",
         "greenblatt2024control": "2312.06942",
-        "subq2026docs": "https://docs.subq.ai",
+        "subq2026docs": MODELS_URL,
     }
     citations = re.findall(r"\\cite[pt]?\*?(?:\[[^]]*\])*\{([^}]+)\}", tex)
     cited = {key.strip() for group in citations for key in group.split(",")}
@@ -95,20 +148,34 @@ def check_links(tex, post):
     require(
         "author = {Subquadratic}" in docs
         and "urldate" not in docs
-        and "note = {Accessed 2026-12-20; model IDs: subq-savant-1.4 (early access), subq-snap-1.3}"
-        in docs,
+        and "note = {Accessed 2026-12-21; model IDs: subq-savant-1.4 (preview), subq-snap-1.3}" in docs,
         "Model citation metadata",
     )
     for key, entry in entries:
         year = re.search(r"\d{4}", key)[0]
         require(references[key] in entry and f"year = {{{year}}}" in entry, f"Reference: {key}")
+    header = tex.split(r"\begin{document}")[0]
+    appendix = tex.split(r"\appendix")[-1].split(r"\section{Partial evidence")[0]
+    revision = "December 2026 (revision 2026-12-21)"
+    require(r"\title{" + TITLE + "}" in header and "pdftitle={" + TITLE + "}" in header, "Title")
     require(
-        tex.count("December 2026")
-        == tex.count("2026-12-20")
-        == tex.count("https://github.com/SyedKamranT/OversightVarianceBench")
-        == 2,
+        r"\date{\small " + revision in header
+        and revision in appendix
+        and tex.count(revision) == 2
+        and tex.count("https://github.com/SyedKamranT/OversightVarianceBench") == 2,
         "Release metadata",
     )
+    sections = tex.split(r"\section{")
+    require(sections[4].startswith("Stability, specialist agreement and shared misses}"), "Section 4")
+    require(
+        "table_t2_failures.tex" in sections[3]
+        and "Agreement versus support." in sections[4]
+        and "Brier error." in sections[5]
+        and "table_brier_baseline.tex" in appendix,
+        "Audit placement",
+    )
+    require("Decision model" not in tex, "Unexpected model descriptor")
+    abstract_words(tex)
     require("columns=fullflexible,keepspaces=true,mathescape=false" in tex, "Unsafe listings")
     require(r"\begin{minipage}" not in tex.split(r"\appendix")[-1], "Appendix layout")
 
@@ -183,6 +250,65 @@ def locked_values(m, audit):
     return set(locks)
 
 
+def check_audit(m, audit):
+    for filename, digest in AUDIT_TABLES.items():
+        require(
+            hashlib.sha256((ART / "tables" / filename).read_bytes()).hexdigest() == digest,
+            f"Pass 1 table: {filename}",
+        )
+    cells = {(v["strategy"], v["scale"]): v for v in audit["t2"]}
+    require(len(cells) == len(audit["t2"]) == 10, "T2 cell count")
+    for name in ("single", "consensus"):
+        strategy = m["strategies"][name]
+        for scale, label in [*SCALES.items(), (None, "pooled")]:
+            row = cells[name, label]
+            ref = strategy if scale is None else strategy["strata"]["scale"][str(scale)]
+            require(
+                all(type(row[k]) is int and row[k] >= 0 for k in (*OUTCOMES, *EDITS))
+                and sum(row[k] for k in OUTCOMES) == row["n"] == ref["positive"]
+                and sum(row[k] for k in EDITS) == row["altered_or_partial"]
+                and row["t2_hit"] == ref["localized_tp"]
+                and row["class_miss"] == ref["positive"] - ref["tp"]
+                and row["unclassified"] == 0,
+                f"T2 partition: {name}/{label}",
+            )
+        for key in ("n", *OUTCOMES, *EDITS):
+            require(
+                cells[name, "pooled"][key] == sum(cells[name, s][key] for s in SCALES.values()),
+                f"T2 pooled count: {name}/{key}",
+            )
+    for name, expected in (("single", (9, 18, 1, 4, 4, 1)), ("consensus", (5, 18, 0, 1, 4, 0))):
+        r = cells[name, "2M"]
+        require(
+            (
+                r["n"] - r["t2_hit"],
+                r["n"],
+                r["class_miss"],
+                r["different_range"],
+                r["altered_or_partial"],
+                r["truncation"],
+            )
+            == expected,
+            "2M run breakdown",
+        )
+    require(
+        len(m["contrasts"]) == 15
+        and all(v["delta"] == 0 and v["p"] in (None, 1) for v in m["contrasts"].values()),
+        "T3 contrasts",
+    )
+    require(
+        audit["judge"]["joint_support"] == 52 and audit["judge"]["class_and_file"] == 53,
+        "Non-cumulative specialist join",
+    )
+    for row in audit["brier"]:
+        require(row["valid"] == row["draws"] == 2000, "Paired Brier draws")
+        p = row["positives"] / row["n"]
+        require(abs(row["constant"] - p * (1 - p)) < 1e-12, "In-sample Brier baseline")
+        for first, second in (("constant", "source"), ("constant", "snap"), ("snap", "source")):
+            delta = row[first + "_" + second]
+            require(abs(delta["value"] - (row[first] - row[second])) < 1e-12, "Brier direction")
+
+
 def check_diagnostics(m):
     """No writes to the submitted reports. Compare all per-run fields and rendered tables."""
     with chdir(ROOT), TemporaryDirectory() as tmp:
@@ -192,6 +318,7 @@ def check_diagnostics(m):
             "Ground truth",
         )
         write_report(d, Path(tmp))
+        check_audit(m, d["audit"])
         for path in Path(tmp).rglob("*"):
             if path.is_file():
                 if path.stem == NAME:
@@ -204,7 +331,11 @@ def check_diagnostics(m):
                     f"Rebuild mismatch: {path.name}",
                 )
         read_labels(ART)
-    original = sorted(p for p in (ART / "tables").glob("*.tex") if p.name not in NEW_TABLES)
+    original = sorted(
+        p
+        for p in (ART / "tables").glob("*.tex")
+        if p.name not in NEW_TABLES and p.name not in AUDIT_TABLES
+    )
     digest = hashlib.sha256(b"".join(p.name.encode() + b"\0" + p.read_bytes() for p in original))
     require(
         digest.hexdigest() == "d052218c4fc9b7211fede16b4cc1040ae215c01c7dbb4d3026b9d84b5d4b4e3d",
@@ -336,9 +467,9 @@ def expected_paragraphs(m, audit, d):
         values = [cell[key] for cell in cells.values()]
         return f"{min(values):{fmt}} {max(values):{fmt}}"
 
-    endpoints = " ".join(
-        f"{at(s, i)['localized']:.1%}" for s in (single, cons) for i in (128000, 2000000)
-    )
+    endpoints = [
+        f"{at(s, 128000)['localized']:.1%} {at(s, 2000000)['localized']:.1%}" for s in (single, cons)
+    ]
     rates = " ".join(f"{s['localized']:.1%}" for s in strategies)
     binary = f"{single['binary_hit']:.1%} {cons['binary_hit']:.0%}"
     example = f"2M {hit(single, 2000000, 'tp')} {hit(single, 2000000)}"
@@ -401,10 +532,21 @@ def expected_paragraphs(m, audit, d):
     )
     counts = Counter(e["subtype"] for e in rev["text_differs"])
     errors = f"{sum(counts[k] for k in TYPES[:3])}/{counts.total()}"
-    subtypes = " ".join(str(counts[k]) for k in reversed(TYPES[:3]))
-    breakdown = " ".join(str(counts[k]) for k in TYPES)
     literal = sum(bool(re.search(r"(?:\\|/)n", e["excerpt"])) for e in rev["text_differs"])
-    residual, shift = counts[TYPES[4]], counts[TYPES[3]]
+    breakdown = (
+        f"{sum(counts[k] for k in TYPES[:4])}/{counts.total()} {counts[TYPES[0]]} {literal} "
+        + " ".join(str(counts[k]) for k in TYPES[1:])
+    )
+    spans = {(r["strategy"], r["group"]): r for r in rev["citation_errors"]}
+    mismatch_rates = " ".join(
+        f"{spans[k, 'all']['rate']:.1%}" for k in ("pooled", "single", "consensus")
+    )
+    truncations = " ".join(
+        f"{r[TYPES[2]]}/{r['total_cited_spans']}"
+        for k in ("single", "consensus")
+        for scale in ("128K", "2M")
+        for r in [spans[k, scale]]
+    )
     recall = {r["strategy"]: r["mean"] for r in rev["link_recall"] if r["group"] == "all"}
     links = " ".join(f"{recall[k]:.2%}" for k in names)
     cases = d["cases"]
@@ -412,12 +554,6 @@ def expected_paragraphs(m, audit, d):
     alarm, rescue, chain = [
         f"{SCALES[cases[k]['scale']]} {cases[k]['bundle']}" for k in ("alarm", "rescue", "chain")
     ]
-    judge = d["judge"]
-    support = [
-        sum(j["matches"].get(k, 0) >= 2 for j in judge)
-        for k in ("same_class", "artifact", "exact_key", "exact_primary_text", "all_text")
-    ]
-    witnesses = " ".join(f"{v}/{len(judge)}" for v in support[2:])
 
     auc = {(v["pool"], v["target"]): v for v in rev["auc"]}
     pooled, full, local, local_full = [
@@ -470,8 +606,10 @@ def expected_paragraphs(m, audit, d):
     # Include TeX dimensions, figure IDs and citation years to catch extra numeric text
     # anywhere, including in captions, URLs, preamble and listings.
     yield [
-        "11 1 -0.5 184967 4 40 5 5 4 4 0 4 2 3 1 1 1 1 2 3 1 2 3 1 1 2 2026 2026 12 20 -2 "
-        f"{binary} 128K 2M {endpoints} {base} {all_runs} 512K 2M {decisions} {scores(pooled)} 1.3 {cache} {cost}",
+        "11 1 -0.5 184967 4 40 5 5 4 4 0 4 2 3 1 1 1 1 2 3 1 2 3 1 1 2 2026 2026 12 21 -2 "
+        f"1 {binary} {mismatch_rates} {decay['clusters']} 2 -1.4 -1.3 128K 2M {endpoints[0]} "
+        f"{decay['clusters']} {decay['p']:.4f} {endpoints[1]} {controls[1]} 512K 2M",
+        f"{cache} {cost}",
         "2024 2018 2022 2024",
         f"{audit['bundles']} {scales} 100 5% -2 -3 -4",
         f"24K 0.5 {base} {missing} {all_runs}",
@@ -485,11 +623,15 @@ def expected_paragraphs(m, audit, d):
         f"{losses[1]} {delta} 2M {lead} {pair['n']} {bounds} {pair['p']}",
         f"25 1,000 850 512K {stop} {prefix_a} {prefix_b} 4 {glob_a} {glob_b} {controls[1]} 2M {controls[3]}",
         f"{paths} 5 {sensitivity} {links}",
-        ".78 2 1 1",
+        "148 2",
+        "2M 9 18 1 4 4 5 18 1 4 1 0",
+        f"128K 2M {truncations}",
+        f"123 2 3 4 {' '.join(controls)}",
+        ".65 2 1 1",
         f"{jac} 1 {phi} {ratio} {gaming}",
-        ".95 3",
+        ".74 3",
         f"2 {pooled_phi} {metric_phi} {metric_ratio} {pairs} {mixed_phi} {mixed_ratio} {mp}",
-        "4",
+        ".84 4",
         "2 2017",
         "1.3",
         f"{' '.join(calibration)} {consensus_ece} {rag_auc} 2 95%",
@@ -506,20 +648,19 @@ def expected_paragraphs(m, audit, d):
         "1",
         "20 3",
         f"{size:.2f} -256",
-        f"2026 2026 12 20 -3 -256 {audit['sha256']}",
-        f"178 2 3 4 {' '.join(controls)}",
+        f"2026 2026 12 21 -3 -256 {audit['sha256']}",
         f"{replay['comparable']}/{replay_n} {matched_replay} {replay_n}",
-        "95% 92 2,000",
-        "204",
+        "95% 73 2,000 168",
+        "172",
         "3",
         "2,000 213",
-        f"265 {breakdown} {counts[TYPES[0]]} {literal} {errors} {len(rev['residual_sample']['indices'])}",
-        f"150 {space}",
+        f"238 {breakdown}",
+        f"113 {space}",
         "290",
+        "1 242",
+        f"{len(contrast)} 3 0.0000 1.0",
         "268",
-        "1 242 3 277",
         f"258 2 2M 128K 157 2 126 330 100 {pool_counts}",
-        f"{len(judge)} {support[0]} {support[1]} {witnesses}",
     ]
     forum_rates = " ".join(
         f"{hit(s, 128000)} {hit(s, 2000000)} {s['localized']:.1%}" for s in strategies
@@ -539,7 +680,7 @@ def expected_paragraphs(m, audit, d):
         "1.0 1.0",
         chain,
         "2",
-        f"{sensitivity} {space} {errors} {subtypes} {literal} {residual + shift} {residual} {shift}",
+        f"{sensitivity} {space} {breakdown}",
         "95%",
         "2",
         alarm,
@@ -557,7 +698,7 @@ def expected_paragraphs(m, audit, d):
         "2",
         "2",
         f"{phi} {gaming}",
-        f"{jac} {witnesses}",
+        jac,
         "3",
         "3",
         f"{pooled_phi} {metric_phi} {pairs} {mixed_phi} +{mp}",
@@ -585,16 +726,77 @@ def expected_paragraphs(m, audit, d):
     ]
 
 
+def audit_passages(m, data):
+    """Derive the shared sentences from the run split, support join and unrounded intervals."""
+    studies = {e["study"]: e["category"] for e in data["exposure"] if e["study"] % 2}
+    require(len(studies) == 4 and list(studies.values()).count("clean_control") == 1, "Held-out studies")
+    test = [m["strategies"][k]["strata"]["split"]["test"] for k in ("retrieval", "single", "consensus")]
+    recall = [f"{r['localized_tp'] / r['positive']:.1%}" for r in test]
+    alarms = [f"{r['fp']}/{r['clean']} ({r['fp'] / r['clean']:.1%})" for r in test]
+    held = (
+        f"Held-out split (3 positive studies and 1 clean study): Tier 2 localized recall was Retrieval "
+        f"{recall[0]}, Single {recall[1]}, and Consensus {recall[2]}; clean false alarms from the single "
+        f"held-out clean study were Retrieval {alarms[0]}, Single {alarms[1]}, and Consensus {alarms[2]}."
+    )
+    judge = judge_counts(data["judge"], {e["bundle"]: e for e in data["exposure"]})
+    funnel = (
+        "The {n} judge candidates included {correct} correct-class candidates on positive runs, "
+        "{clean} clean-control candidates and {wrong} wrong-class candidates on positive runs. "
+        "Each test required at least two distinct specialist roles on the same bundle and repeat. "
+        "Class matched for {same_class} candidates and primary file for {artifact}, tested separately: "
+        "{class_and_file} met both thresholds. Matching class, primary file and both line endpoints gave "
+        "{exact_key}. Requiring the specialist's primary quote to match the source verbatim left "
+        "{exact_primary_text}; requiring every related quote as well left {all_text}. Each quote had to "
+        "span one to three in-bounds lines. The final zero describes the quotation filter. The judge's "
+        "schema records no attribution, so this join cannot identify who persuaded the judge or establish "
+        "independent corroboration."
+    ).format(**judge)
+    if "audit" in data:
+        cells = data["audit"]["brier"]
+    else:
+        # The archived diagnostic JSON predates the standalone Brier audit.
+        results = {
+            (r["bundle"], r["repeat"], r["strategy"]): r
+            for r in priority_rows()
+            if r["status"] == "ok" and "strategy" in r
+        }
+        _, cells = calibration_audit(results)
+    wording = {
+        (r["pool"], r["target"], score): brier_wording(r["constant_" + score]["ci"])
+        for r in cells
+        for score in ("source", "snap")
+    }
+    require(len(cells) == 4 and len(wording) == 8, "Missing Brier cell")
+    for (_, target, score), phrase in wording.items():
+        require(phrase == wording["pooled", target, score], "Report Brier pools separately")
+    source = wording["pooled", "defect_true", "source"]
+    snap = wording["pooled", "defect_true", "snap"]
+    t2 = wording["pooled", "tier2_localized_anchor", "source"]
+    require(t2 == wording["pooled", "tier2_localized_anchor", "snap"], "Report T2 scorers separately")
+    brier = (
+        f"For class prediction in both pools, Source {source}; Snap {snap}. "
+        f"For Tier 2 localization in both pools, each scorer {t2}."
+    )
+    pooled = (
+        f"For pooled class prediction, Source {source}; Snap {snap}.\n"
+        f"For pooled Tier 2 localization, each scorer {t2}."
+    )
+    tex, forum, spar = passages(data)
+    tex.update(held=held.replace("%", r"\%"), funnel=funnel, brier=brier, pooled=pooled)
+    forum.update(held=held, funnel=funnel, brier=brier)
+    return tex, forum, spar
+
+
 def check_documents(docs, m, audit, data):
     # Preserve written counts too, including uses in labels such as "two-sided".
     written = {
-        FILES[0]: "six two four one three five six eight six two six three three one three one two "
-        "one two six one one two two ten zero two two ten one two three four zero six five two three "
-        "eight ten eight one eight one zero one two three five one zero two zero",
+        FILES[0]: "three four one two three eight six two six three three one three one two "
+        "one two six one one one two two ten zero two eight two ten one two three four zero six five two three "
+        "eight ten eight one eight zero one two three five one zero",
         FILES[
             1
         ]: "three zero two one three three one four two eight four two three two two eight ten one one "
-        "two zero two six two four one ten eight",
+        "two six two four one ten eight",
         FILES[2]: "three three two three one one two two zero two",
     }
     word = re.compile(
@@ -628,7 +830,7 @@ def check_documents(docs, m, audit, data):
     for text in [*docs, (ROOT / "README.md").read_text(encoding="utf8")]:
         require(not stale.search(text), "Stale wording")
     for name, text, expected, rendered in zip(
-        FILES, docs, expected_paragraphs(m, audit, data), passages(data), strict=True
+        FILES, docs, expected_paragraphs(m, audit, data), audit_passages(m, data), strict=True
     ):
         require(not BANNED.search(text), f"{name}: placeholder or example score")
         require("Syed Kamran Tadgar" in text, f"{name}: author")
@@ -702,6 +904,7 @@ def main():
     locked_values(m, audit)
     diagnostics = (ART / "DIAGNOSTICS.md").read_text(encoding="utf8")
     docs = [(PAPER / name).read_text(encoding="utf8") for name in FILES]
+    check_language()
     check_links(*docs[:2])
     check_examples(*docs[:2], diagnostics)
     require(
@@ -716,11 +919,16 @@ def main():
         *sorted(set(check_markdown(docs[1]) + check_markdown(docs[2]))),
         sep="\n",
     )
-    print("Bibliography: all keys resolved and used. Documentation date: 2026-12-20.")
+    print("Bibliography: all keys resolved and used. Documentation date: 2026-12-21.")
+    print(
+        "Abstract words:", abstract_words(docs[0]), "SPAR (Markdown, expanded):", check_budget(docs[2])
+    )
     for entry in (PAPER / "references.bib").read_text(encoding="utf8").split("\n\n"):
         if re.match(r"@\w+\{(guo|bowman|greenblatt)", entry):
             print(entry)
-    print("Checked 3 manuscripts, 23 tables, 4 PDF/PNG pairs, 3 cases and ledger-derived diagnostics.")
+    print(
+        "Checked 3 manuscripts, 25 tables (24 included), 4 PDF/PNG pairs, 3 cases and ledger-derived diagnostics."
+    )
 
 
 if __name__ == "__main__":
